@@ -78,6 +78,89 @@ a {
     color: #b8860b;
     text-decoration: none;
     font-weight: 500;
+}
+
+.password-group {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background-color: #ffffff;
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.password-group:focus-within {
+    border-color: #f1be36;
+    box-shadow: 0 0 0 4px rgba(241, 190, 54, 0.2);
+}
+
+.password-group .form-control {
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0;
+}
+
+.password-toggle-btn {
+    border: none;
+    background: transparent;
+    color: #9ca3af;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    transition: color 0.15s ease;
+}
+
+.password-toggle-btn:hover {
+    color: #1f2937;
+}
+
+.field-error-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.password-rules-card {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    font-size: 0.83rem;
+}
+
+.password-rules-title {
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+}
+
+.password-rule-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 1.55;
+    transition: color 0.15s ease;
+}
+
+.password-rule-item.met {
+    color: #10b981;
+}
+
+.password-rule-item.unmet {
+    color: #dc2626;
+}
+
+.password-rule-item.idle {
+    color: #6b7280;
+}
     transition: color 0.2s ease;
 }
 

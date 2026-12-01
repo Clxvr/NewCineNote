@@ -20,9 +20,9 @@ namespace CineNote.Models
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Пароль обязателен для заполнения.")]
-        [StringLength(100, MinimumLength = 8, ErrorMessage = "Пароль должен быть не менее 8 символов.")]
-        [RegularExpression(@"^(?=.*[A-Z])(?=.*\d).+$",
-            ErrorMessage = "Нужно минимум 8 символов, хотя бы одна заглавная буква и цифра.")]
+        [StringLength(100, MinimumLength = 8, ErrorMessage = "Пароль должен содержать минимум 8 символов.")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$",
+            ErrorMessage = "Пароль не соответствует требованиям безопасности.")]
         [Column("password")]
         public string Password { get; set; } = string.Empty;
 
