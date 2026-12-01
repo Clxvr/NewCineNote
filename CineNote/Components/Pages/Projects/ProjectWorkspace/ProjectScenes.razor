@@ -23,7 +23,15 @@
     <div class="d-flex align-items-center gap-3">
         <img src="/images/icons/icon_timeline.png" alt="" width="42" height="42" style="object-fit: contain;" />
         <div>
-            <h3 class="fw-bold text-dark mb-0">Сцены проекта</h3>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h3 class="fw-bold text-dark mb-0">Сцены проекта</h3>
+                @if (!isLoading && scenes.Any())
+                {
+                    <span class="badge bg-light text-dark border rounded-pill px-2 py-1 small fw-semibold" title="@ReadyCount из @scenes.Count сцен завершено">
+                        Готовность: @ReadinessPercent%
+                    </span>
+                }
+            </div>
             <p class="text-muted small mb-0">Поэпизодный план, структурирование по актам и драматургический анализ</p>
         </div>
     </div>
@@ -82,72 +90,51 @@ else if (!scenes.Any())
 }
 else
 {
-    <div class="cine-card p-3 mb-4">
-        <div class="d-flex flex-column gap-3">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                <div class="search-input-wrapper">
-                    <i class="bi bi-search search-icon"></i>
-                    <input type="text"
-                           class="form-control"
-                           placeholder="Поиск по названию, локации или №..."
-                           @bind="searchQuery"
-                           @bind:event="oninput" />
-                    @if (!string.IsNullOrEmpty(searchQuery))
-                    {
-                        <button type="button" class="search-clear-btn" @onclick="() => searchQuery = string.Empty" title="Очистить поиск">
-                            <i class="bi bi-x-lg"></i>
-                        </button>
-                    }
-                </div>
-
-                <div class="d-flex align-items-center gap-3">
-                    @if (viewMode == "act")
-                    {
-                        <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" @onclick="ToggleAllActs">
-                            <i class="bi @(allActsCollapsed ? "bi-arrows-expand" : "bi-arrows-collapse") me-1"></i>
-                            @(allActsCollapsed ? "Развернуть все акты" : "Свернуть все акты")
-                        </button>
-                    }
-                    else if (viewMode == "location" && LocationGroups.Any())
-                    {
-                        <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" @onclick="ToggleAllLocations">
-                            <i class="bi @(allLocationsCollapsed ? "bi-arrows-expand" : "bi-arrows-collapse") me-1"></i>
-                            @(allLocationsCollapsed ? "Развернуть все локации" : "Свернуть все локации")
-                        </button>
-                    }
-
-                    <div class="text-end">
-                        <div class="small fw-bold text-dark">Готовность: @ReadinessPercent%</div>
-                        <div class="text-muted extra-small">@ReadyCount из @scenes.Count сцен завершено</div>
-                    </div>
-                    <div class="progress rounded-pill" style="width: 110px; height: 9px; background-color: #E5E7EB;">
-                        <div class="progress-bar bg-success rounded-pill" role="progressbar" style="width: @ReadinessPercent%;" aria-valuenow="@ReadinessPercent" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="d-flex flex-wrap gap-2">
-                <button class="btn status-filter-btn @(currentFilter == "all" ? "active" : "")" @onclick='() => SetFilter("all")'>
-                    Все <span class="badge rounded-pill bg-light text-dark ms-1">@scenes.Count</span>
+    <div class="search-filter-bar">
+        <div class="search-input-wrapper">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text"
+                   class="form-control"
+                   placeholder="Поиск по названию, локации или №..."
+                   @bind="searchQuery"
+                   @bind:event="oninput" />
+            @if (!string.IsNullOrEmpty(searchQuery))
+            {
+                <button type="button" class="search-clear-btn" @onclick="() => searchQuery = string.Empty" title="Очистить поиск">
+                    <i class="bi bi-x-lg"></i>
                 </button>
-                <button class="btn status-filter-btn @(currentFilter == "draft" ? "active" : "")" @onclick='() => SetFilter("draft")'>
-                    <i class="bi bi-pencil-square me-1"></i>Черновики
-                    <span class="badge rounded-pill bg-light text-dark ms-1">@DraftCount</span>
-                </button>
-                <button class="btn status-filter-btn @(currentFilter == "inprogress" ? "active" : "")" @onclick='() => SetFilter("inprogress")'>
-                    <i class="bi bi-hourglass-split me-1 text-primary"></i>В работе
-                    <span class="badge rounded-pill bg-light text-dark ms-1">@InProgressCount</span>
-                </button>
-                <button class="btn status-filter-btn @(currentFilter == "ready" ? "active" : "")" @onclick='() => SetFilter("ready")'>
-                    <i class="bi bi-check-circle-fill me-1 text-success"></i>Готовы
-                    <span class="badge rounded-pill bg-light text-dark ms-1">@ReadyCount</span>
-                </button>
-                <button class="btn status-filter-btn @(currentFilter == "dramatic" ? "active" : "")" @onclick='() => SetFilter("dramatic")'>
-                    <i class="bi bi-diagram-3-fill me-1 text-danger"></i>Поворотные точки
-                    <span class="badge rounded-pill bg-light text-dark ms-1">@DramaticCount</span>
-                </button>
-            </div>
+            }
         </div>
+
+        <select class="form-select filter-select" @bind="currentFilter" aria-label="Фильтр по статусу">
+            <option value="all">Все сцены (@scenes.Count)</option>
+            <option value="draft">Черновики (@DraftCount)</option>
+            <option value="inprogress">В работе (@InProgressCount)</option>
+            <option value="ready">Готовы (@ReadyCount)</option>
+            <option value="dramatic">Поворотные точки (@DramaticCount)</option>
+        </select>
+
+        @if (viewMode == "act")
+        {
+            <button class="btn btn-outline-secondary btn-sm rounded-3 px-3 py-2 text-nowrap" @onclick="ToggleAllActs">
+                <i class="bi @(allActsCollapsed ? "bi-arrows-expand" : "bi-arrows-collapse") me-1"></i>
+                @(allActsCollapsed ? "Развернуть все" : "Свернуть все")
+            </button>
+        }
+        else if (viewMode == "location" && LocationGroups.Any())
+        {
+            <button class="btn btn-outline-secondary btn-sm rounded-3 px-3 py-2 text-nowrap" @onclick="ToggleAllLocations">
+                <i class="bi @(allLocationsCollapsed ? "bi-arrows-expand" : "bi-arrows-collapse") me-1"></i>
+                @(allLocationsCollapsed ? "Развернуть все" : "Свернуть все")
+            </button>
+        }
+
+        @if (currentFilter != "all" || !string.IsNullOrWhiteSpace(searchQuery))
+        {
+            <button type="button" class="btn btn-outline-dark btn-sm rounded-3 px-3 py-2 text-nowrap" @onclick="ResetSceneFilters">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Сбросить
+            </button>
+        }
     </div>
 
     @if (viewMode == "act")
