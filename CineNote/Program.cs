@@ -24,6 +24,7 @@ builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<FeedbackService>();
 builder.Services.AddScoped<ProjectShareService>();
 builder.Services.AddScoped<BreakdownService>();
+builder.Services.AddScoped<RuntimeCalculationService>();
 
 var app = builder.Build();
 

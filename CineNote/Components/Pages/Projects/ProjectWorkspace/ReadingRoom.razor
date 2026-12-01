@@ -1,0 +1,259 @@
+@page "/projects/{ProjectId:int}/reading-room"
+@layout ProjectLayout
+@implements IDisposable
+@using CineNote.Models
+@using CineNote.Services
+@inject SceneService SceneService
+@inject MovieProjectService ProjectService
+@inject RuntimeCalculationService RuntimeService
+@inject AuthService AuthService
+
+<div class="@(isFullscreen ? "reading-fullscreen" : "")">
+    <div class="section-header">
+        <div class="d-flex align-items-center gap-3">
+            <img src="/images/icons/icon_film_reel.png" alt="" class="reading-header-icon" />
+            <div>
+                <h3 class="fw-bold text-dark mb-0">Хронометр и читка сценария</h3>
+                <p class="text-muted small mb-0">Расчет экранного времени по объему текста и репетиционный режим с таймером</p>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="reading-timer-box">
+                <i class="bi bi-stopwatch text-warning fs-5"></i>
+                <span class="reading-timer-display">@FormattedElapsed</span>
+                <button type="button"
+                        class="btn btn-sm @(isTimerRunning ? "btn-warning text-dark" : "btn-outline-light") rounded-pill px-3 fw-semibold"
+                        @onclick="ToggleTimer">
+                    <i class="bi @(isTimerRunning ? "bi-pause-fill" : "bi-play-fill") me-1"></i>
+                    @(isTimerRunning ? "Пауза" : "Старт")
+                </button>
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary text-light border-secondary rounded-pill px-2"
+                        title="Сбросить таймер"
+                        @onclick="ResetTimer">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </button>
+            </div>
+
+            <button type="button"
+                    class="btn @(isFullscreen ? "btn-dark" : "btn-outline-dark") rounded-3 px-3 py-2 fw-semibold"
+                    @onclick="ToggleFullscreen">
+                <i class="bi @(isFullscreen ? "bi-fullscreen-exit" : "bi-arrows-fullscreen") me-1"></i>
+                @(isFullscreen ? "Свернуть" : "Во весь экран")
+            </button>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-warning" role="status">
+                <span class="visually-hidden">Загрузка...</span>
+            </div>
+        </div>
+    }
+    else if (project == null)
+    {
+        <div class="empty-state-card">
+            <p class="text-muted mb-0">Проект не найден или у вас нет прав доступа.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="cine-card p-3 h-100">
+                    <div class="text-muted small mb-1"><i class="bi bi-clock-fill text-warning me-1"></i>Хронометраж</div>
+                    <div class="fs-3 fw-bold text-dark">~@RuntimeCalculationService.FormatMinutes(summary.TotalMinutes)</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="cine-card p-3 h-100">
+                    <div class="text-muted small mb-1"><i class="bi bi-file-earmark-text text-warning me-1"></i>Объем (метраж)</div>
+                    <div class="fs-4 fw-bold text-dark">~@summary.EstimatedPages.ToString("0.#") стр.</div>
+                    <div class="text-muted small">@summary.TotalWords слов</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="cine-card p-3 h-100">
+                    <div class="text-muted small mb-1"><i class="bi bi-layers text-warning me-1"></i>Баланс по актам</div>
+                    <div class="small text-dark fw-semibold mt-1">
+                        I: @summary.Act1Minutes.ToString("0.#")м · II: @summary.Act2Minutes.ToString("0.#")м · III: @summary.Act3Minutes.ToString("0.#")м
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="cine-card p-3 h-100">
+                    <div class="text-muted small mb-1"><i class="bi bi-check2-circle text-success me-1"></i>Готовность проекта</div>
+                    <div class="fw-bold text-dark mb-1">@summary.ReadinessPercent% (@summary.ReadyScenes из @summary.TotalScenes)</div>
+                    <div class="progress rounded-pill runtime-progress">
+                        <div class="progress-bar bg-success rounded-pill"
+                             role="progressbar"
+                             style="width: @summary.ReadinessPercent%;"
+                             aria-valuenow="@summary.ReadinessPercent"
+                             aria-valuemin="0"
+                             aria-valuemax="100"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="search-filter-bar justify-content-between">
+            <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" id="showMetaSwitch" @bind="showMeta" />
+                <label class="form-check-label small fw-semibold text-dark" for="showMetaSwitch">
+                    Показывать персонажей и статус сцены
+                </label>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <span class="small text-muted">Размер текста:</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-3 px-2" @onclick="DecreaseFont" disabled="@(fontSizePx <= 12)">A-</button>
+                <span class="small fw-semibold">@fontSizePx пт</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-3 px-2" @onclick="IncreaseFont" disabled="@(fontSizePx >= 22)">A+</button>
+            </div>
+        </div>
+
+        @if (!summary.SceneItems.Any())
+        {
+            <div class="empty-state-card">
+                <i class="bi bi-film text-warning fs-1 d-block mb-2"></i>
+                <h5 class="fw-bold text-dark mb-1">В проекте пока нет сцен</h5>
+                <p class="text-muted small mb-0">Добавьте сцены в поэпизодный план, чтобы рассчитать хронометраж и провести читку.</p>
+            </div>
+        }
+        else
+        {
+            <div class="script-sheet">
+                <div class="text-center mb-4 pb-3 border-bottom">
+                    <h4 class="fw-bold text-uppercase text-dark mb-1">@project.Title</h4>
+                    <div class="text-muted small">@project.Genre.ToDisplayName() · Расчетный хронометраж: ~@RuntimeCalculationService.FormatMinutes(summary.TotalMinutes)</div>
+                </div>
+
+                @foreach (var item in summary.SceneItems)
+                {
+                    var scene = item.Scene;
+                    <div class="script-scene-block">
+                        <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                            <div class="script-slugline" style="font-size: @(fontSizePx)px;">
+                                @scene.SceneNumber. @scene.Slugline
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-light text-dark border rounded-pill px-2 py-1 small">
+                                    ~@item.EstimatedMinutes.ToString("0.#") мин
+                                </span>
+                                @if (showMeta)
+                                {
+                                    <span class="badge @scene.Status.ToBadgeClass() rounded-pill px-2 py-1 small">
+                                        @scene.Status.ToDisplayName()
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                        @if (showMeta && !string.IsNullOrWhiteSpace(scene.Title))
+                        {
+                            <div class="small text-muted mt-1">@scene.Title</div>
+                        }
+
+                        @if (showMeta && scene.SceneCharacters.Any())
+                        {
+                            <div class="d-flex flex-wrap gap-1 mt-2">
+                                @foreach (var sc in scene.SceneCharacters)
+                                {
+                                    <span class="badge bg-light text-dark border rounded-pill px-2 py-1 small">@sc.Character?.Name</span>
+                                }
+                            </div>
+                        }
+
+                        <div class="script-body" style="font-size: @(fontSizePx)px;">
+                            @if (string.IsNullOrWhiteSpace(item.PlainText))
+                            {
+                                <span class="text-muted fst-italic">Текст сцены пока не заполнен...</span>
+                            }
+                            else
+                            {
+                                @((MarkupString)scene.ActionDescription)
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public int ProjectId { get; set; }
+
+    private MovieProject? project;
+    private ProjectRuntimeSummary summary = new();
+    private bool isLoading = true;
+
+    private bool isFullscreen = false;
+    private bool showMeta = true;
+    private int fontSizePx = 15;
+
+    private System.Timers.Timer? readingTimer;
+    private bool isTimerRunning = false;
+    private int elapsedSeconds = 0;
+
+    private string FormattedElapsed => TimeSpan.FromSeconds(elapsedSeconds).ToString(@"hh\:mm\:ss");
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        var currentUserId = AuthService.CurrentUser?.Id ?? 0;
+        project = await ProjectService.GetProjectByIdAndUserAsync(ProjectId, currentUserId);
+
+        if (project != null)
+        {
+            var scenes = await SceneService.GetScenesByProjectIdAsync(ProjectId);
+            summary = RuntimeService.CalculateProjectRuntime(scenes);
+        }
+
+        isLoading = false;
+    }
+
+    private void ToggleTimer()
+    {
+        if (isTimerRunning)
+        {
+            readingTimer?.Stop();
+            isTimerRunning = false;
+        }
+        else
+        {
+            if (readingTimer == null)
+            {
+                readingTimer = new System.Timers.Timer(1000);
+                readingTimer.Elapsed += async (_, _) =>
+                {
+                    elapsedSeconds++;
+                    await InvokeAsync(StateHasChanged);
+                };
+                readingTimer.AutoReset = true;
+            }
+            readingTimer.Start();
+            isTimerRunning = true;
+        }
+    }
+
+    private void ResetTimer()
+    {
+        readingTimer?.Stop();
+        isTimerRunning = false;
+        elapsedSeconds = 0;
+    }
+
+    private void ToggleFullscreen() => isFullscreen = !isFullscreen;
+    private void IncreaseFont() { if (fontSizePx < 22) fontSizePx += 1; }
+    private void DecreaseFont() { if (fontSizePx > 12) fontSizePx -= 1; }
+
+    public void Dispose()
+    {
+        readingTimer?.Stop();
+        readingTimer?.Dispose();
+    }
+}

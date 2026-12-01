@@ -4,6 +4,8 @@
 @using CineNote.Models
 @using CineNote.Services
 @inject MovieProjectService ProjectService
+@inject SceneService SceneService
+@inject RuntimeCalculationService RuntimeService
 @inject ProjectShareService ShareService
 @inject AuthService AuthService
 @inject IJSRuntime JS
@@ -37,6 +39,43 @@ else
                 </div>
             </div>
         }
+
+        <div class="cine-card p-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-stopwatch-fill text-warning fs-4"></i>
+                        <div>
+                            <div class="small text-muted">Расчетный хронометраж</div>
+                            <div class="fw-bold text-dark">
+                                ~@RuntimeCalculationService.FormatMinutes(runtimeSummary.TotalMinutes)
+                                <span class="text-muted fw-normal small">(@runtimeSummary.EstimatedPages.ToString("0.#") стр. · @runtimeSummary.TotalWords слов)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="vr d-none d-md-block"></div>
+
+                    <div>
+                        <div class="small text-muted mb-1">
+                            Завершенность сцен: <strong>@runtimeSummary.ReadinessPercent%</strong> (@runtimeSummary.ReadyScenes из @runtimeSummary.TotalScenes)
+                        </div>
+                        <div class="progress rounded-pill" style="width: 190px; height: 8px; background-color: #E5E7EB;">
+                            <div class="progress-bar bg-success rounded-pill"
+                                 role="progressbar"
+                                 style="width: @runtimeSummary.ReadinessPercent%;"
+                                 aria-valuenow="@runtimeSummary.ReadinessPercent"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="/projects/@ProjectId/reading-room" class="btn btn-dark btn-sm rounded-3 px-3 py-2 fw-semibold">
+                    <i class="bi bi-book-half me-1"></i>Режим читки
+                </a>
+            </div>
+        </div>
 
         <div class="cine-card bg-light position-relative overflow-hidden">
             <div style="position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: #F59E0B;"></div>
@@ -144,6 +183,7 @@ else
 
     private string currentSynopsis = string.Empty;
     private SynopsisEditor? synopsisEditor;
+    private ProjectRuntimeSummary runtimeSummary = new();
 
     private bool isEditingLogline;
     private bool isSavingLogline;
@@ -190,6 +230,8 @@ else
         if (project != null)
         {
             currentSynopsis = project.Synopsis ?? string.Empty;
+            var projectScenes = await SceneService.GetScenesByProjectIdAsync(ProjectId);
+            runtimeSummary = RuntimeService.CalculateProjectRuntime(projectScenes);
         }
 
         isLoading = false;
