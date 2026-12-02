@@ -64,7 +64,7 @@
             try
             {
                 jsModule = await JS.InvokeAsync<IJSObjectReference>(
-                    "import", "/js/synopsisEditor.js?v=2");
+                    "import", "/js/synopsisEditor.js?v=3");
 
                 await jsModule.InvokeVoidAsync(
                     "initializeEditor",

@@ -225,6 +225,9 @@ else
                                     case ScreenplayLineKind.Parenthetical:
                                         <div class="a4-line-parenthetical">@(line.Text.StartsWith("(") ? line.Text : $"({line.Text})")</div>
                                         break;
+                                    case ScreenplayLineKind.Dialogue:
+                                        <div class="a4-line-dialogue">@line.Text</div>
+                                        break;
                                     case ScreenplayLineKind.SceneHeading:
                                         <div class="a4-slugline">@line.Text</div>
                                         break;

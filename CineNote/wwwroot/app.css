@@ -145,8 +145,8 @@ button {
 
 .ql-container.ql-snow {
     font-family: "Courier New", Courier, monospace !important;
-    font-size: 14pt !important;
-    line-height: 1.2 !important;
+    font-size: 12pt !important;
+    line-height: 1.35 !important;
     background-color: #ffffff;
     color: #000000;
 }
@@ -154,39 +154,82 @@ button {
 .ql-editor p {
     font-weight: normal !important;
     margin-left: 0cm !important;
-    margin-right: 2cm !important;
-    margin-bottom: 1em !important;
+    margin-right: 0cm !important;
+    margin-bottom: 0.9em !important;
     text-align: left !important;
 }
 
 .ql-editor h1 {
-    font-size: 14pt !important;
+    font-size: 12pt !important;
     font-weight: normal !important;
     text-transform: uppercase !important;
-    margin-top: 1.5em !important;
-    margin-bottom: 0.5em !important;
+    margin-top: 1.2em !important;
+    margin-bottom: 0.6em !important;
     margin-left: 0cm !important;
     text-align: left !important;
 }
 
 .ql-editor h2 {
-    font-size: 14pt !important;
+    font-size: 12pt !important;
     font-weight: normal !important;
     text-transform: uppercase !important;
-    margin-top: 1.5em !important;
-    margin-bottom: 0.2em !important;
-    margin-left: 6cm !important;
+    margin-top: 1.1em !important;
+    margin-bottom: 0.15em !important;
+    margin-left: 5.5cm !important;
     text-align: left !important;
 }
 
 .ql-editor h3 {
-    font-size: 14pt !important;
-    font-style: italic !important;
+    font-size: 12pt !important;
+    font-style: normal !important;
     font-weight: normal !important;
-    margin-top: 0.5em !important;
-    margin-bottom: 1em !important;
+    margin-top: 0.15em !important;
+    margin-bottom: 0.15em !important;
     margin-left: 4cm !important;
+    margin-right: 3.5cm !important;
     text-align: left !important;
+}
+
+.ql-editor h4 {
+    font-size: 12pt !important;
+    font-weight: normal !important;
+    margin-top: 0.15em !important;
+    margin-bottom: 0.85em !important;
+    margin-left: 2.5cm !important;
+    margin-right: 2.5cm !important;
+    text-align: left !important;
+}
+
+/* Русскоязычные подписи стилей блоков сценария в панели Quill */
+.ql-snow .ql-picker.ql-header {
+    width: 165px !important;
+}
+
+.ql-snow .ql-picker.ql-header .ql-picker-label::before,
+.ql-snow .ql-picker.ql-header .ql-picker-item::before {
+    content: 'Действие' !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+}
+
+.ql-snow .ql-picker.ql-header .ql-picker-label[data-value="1"]::before,
+.ql-snow .ql-picker.ql-header .ql-picker-item[data-value="1"]::before {
+    content: 'Заголовок сцены' !important;
+}
+
+.ql-snow .ql-picker.ql-header .ql-picker-label[data-value="2"]::before,
+.ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before {
+    content: 'Имя персонажа' !important;
+}
+
+.ql-snow .ql-picker.ql-header .ql-picker-label[data-value="3"]::before,
+.ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before {
+    content: 'Ремарка' !important;
+}
+
+.ql-snow .ql-picker.ql-header .ql-picker-label[data-value="4"]::before,
+.ql-snow .ql-picker.ql-header .ql-picker-item[data-value="4"]::before {
+    content: 'Диалог' !important;
 }
 
 /* ==========================================================================

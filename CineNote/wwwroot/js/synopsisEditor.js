@@ -13,7 +13,8 @@
                             false,
                             '1',
                             '2',
-                            '3'
+                            '3',
+                            '4'
                         ]
                     }],
                     ['bold', 'italic', 'underline'],
@@ -26,17 +27,6 @@
 
     element.__quill = quill;
     quill.root.innerHTML = initialContent || '';
-
-    setTimeout(() => {
-        const pickerItems = element.parentNode.querySelectorAll('.ql-picker.ql-header .ql-picker-item');
-        pickerItems.forEach(item => {
-            const value = item.getAttribute('data-value');
-            if (value === null) item.textContent = 'Обычный текст (Действие)';
-            if (value === '1') item.textContent = 'Заголовок сцены';
-            if (value === '2') item.textContent = 'Имя персонажа';
-            if (value === '3') item.textContent = 'Ремарка / Диалог';
-        });
-    }, 50);
 }
 
 export function getContent(element) {

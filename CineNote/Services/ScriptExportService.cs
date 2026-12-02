@@ -63,6 +63,10 @@ namespace CineNote.Services
                             string paren = line.Text.StartsWith("(") ? line.Text : $"({line.Text})";
                             sb.AppendLine(paren);
                             break;
+                        case ScreenplayLineKind.Dialogue:
+                            sb.AppendLine(line.Text);
+                            sb.AppendLine();
+                            break;
                         case ScreenplayLineKind.SceneHeading:
                             sb.AppendLine($".{line.Text.ToUpperInvariant()}");
                             sb.AppendLine();
@@ -143,7 +147,7 @@ namespace CineNote.Services
             if (string.IsNullOrWhiteSpace(html))
                 return result;
 
-            var matches = Regex.Matches(html, @"<(h1|h2|h3|p|li)[^>]*>(.*?)</\1>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            var matches = Regex.Matches(html, @"<(h1|h2|h3|h4|p|li)[^>]*>(.*?)</\1>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
             if (matches.Count == 0)
             {
                 string plain = CleanText(html);
@@ -166,6 +170,7 @@ namespace CineNote.Services
                     "h1" => ScreenplayLineKind.SceneHeading,
                     "h2" => ScreenplayLineKind.Character,
                     "h3" => ScreenplayLineKind.Parenthetical,
+                    "h4" => ScreenplayLineKind.Dialogue,
                     _ => ScreenplayLineKind.Action
                 };
 
@@ -188,7 +193,8 @@ namespace CineNote.Services
         Action,
         SceneHeading,
         Character,
-        Parenthetical
+        Parenthetical,
+        Dialogue
     }
 
     public record ScreenplayLine(ScreenplayLineKind Kind, string Text);
