@@ -419,3 +419,19 @@ button {
     border-color: var(--primary-amber);
     box-shadow: 0 0 0 0.2rem rgba(245, 158, 11, 0.15);
 }
+
+@media print {
+    .top-navbar,
+    .app-footer,
+    .workspace-header,
+    .workspace-sidebar {
+        display: none !important;
+    }
+
+    .workspace-content {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        background: transparent !important;
+    }
+}

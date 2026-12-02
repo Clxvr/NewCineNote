@@ -5,7 +5,9 @@
 @using CineNote.Services
 @inject SceneService SceneService
 @inject CharacterService CharacterService
+@inject MovieProjectService ProjectService
 @inject ProjectShareService ShareService
+@inject ScriptExportService ExportService
 @inject AuthService AuthService
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
@@ -24,18 +26,30 @@
                 <p class="text-muted small mb-0">Полноэкранный сценарный редактор</p>
             </div>
         </div>
-        @if (canEdit)
-        {
-            <button class="btn btn-warning rounded-3 px-4 py-2 fw-semibold text-dark shadow-sm" @onclick="SaveScene" disabled="@isSaving">
-                <i class="bi bi-check-lg me-1"></i> @(isSaving ? "Сохранение..." : "Сохранить и выйти")
-            </button>
-        }
-        else
-        {
-            <span class="badge bg-secondary p-2 px-3 rounded-pill fs-6 fw-normal">
-                <i class="bi bi-eye me-1"></i>Только чтение
-            </span>
-        }
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            @if (!isLoading)
+            {
+                <button type="button" class="btn btn-outline-dark rounded-3 px-3 py-2 fw-semibold" @onclick="PrintSingleScene" title="Распечатать эту сцену">
+                    <i class="bi bi-printer me-1"></i>Печать сцены
+                </button>
+                <button type="button" class="btn btn-outline-secondary rounded-3 px-3 py-2 fw-semibold" @onclick="DownloadSingleScenePdf" title="Скачать эту сцену в PDF">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+                </button>
+            }
+
+            @if (canEdit)
+            {
+                <button class="btn btn-warning rounded-3 px-4 py-2 fw-semibold text-dark shadow-sm" @onclick="SaveScene" disabled="@isSaving">
+                    <i class="bi bi-check-lg me-1"></i> @(isSaving ? "Сохранение..." : "Сохранить и выйти")
+                </button>
+            }
+            else
+            {
+                <span class="badge bg-secondary p-2 px-3 rounded-pill fs-6 fw-normal">
+                    <i class="bi bi-eye me-1"></i>Только чтение
+                </span>
+            }
+        </div>
     </div>
 
     @if (!canEdit && !isLoading)
@@ -459,5 +473,30 @@
     private void GoBack()
     {
         Navigation.NavigateTo($"/projects/{ProjectId}/scenes");
+    }
+
+    private async Task SyncCurrentActionHtmlAsync()
+    {
+        if (canEdit && actionEditor != null)
+        {
+            scene.ActionDescription = await actionEditor.GetContentAsync();
+        }
+    }
+
+    private async Task PrintSingleScene()
+    {
+        await SyncCurrentActionHtmlAsync();
+        string html = ExportService.BuildSingleScenePrintableHtml(scene);
+        await JS.InvokeVoidAsync("cineNotePrintHtml", $"Сцена {scene.SceneNumber}: {scene.DisplayTitle}", html);
+    }
+
+    private async Task DownloadSingleScenePdf()
+    {
+        await SyncCurrentActionHtmlAsync();
+        var project = await ProjectService.GetProjectByIdAndUserAsync(ProjectId, AuthService.CurrentUser?.Id ?? 0);
+        string title = project?.Title ?? "CineNote";
+        byte[] pdfBytes = ExportService.GenerateSingleScenePdf(title, scene);
+        string base64 = Convert.ToBase64String(pdfBytes);
+        await JS.InvokeVoidAsync("cineNoteDownloadBytes", $"Scene_{scene.SceneNumber}.pdf", base64, "application/pdf");
     }
 }

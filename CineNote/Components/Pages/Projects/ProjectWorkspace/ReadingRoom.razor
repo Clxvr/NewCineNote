@@ -23,8 +23,11 @@
     @if (!isLoading && project != null)
     {
         <div class="d-flex flex-wrap gap-2">
-            <button type="button" class="btn btn-warning rounded-3 px-3 py-2 fw-semibold text-dark shadow-sm" @onclick="ExportPdf">
-                <i class="bi bi-file-earmark-pdf me-1"></i>Экспорт в PDF (А4)
+            <button type="button" class="btn btn-warning rounded-3 px-3 py-2 fw-semibold text-dark shadow-sm" @onclick="DownloadPdf">
+                <i class="bi bi-file-earmark-pdf me-1"></i>Скачать PDF (А4)
+            </button>
+            <button type="button" class="btn btn-dark rounded-3 px-3 py-2 fw-semibold shadow-sm" @onclick="PrintScript">
+                <i class="bi bi-printer me-1"></i>Печать
             </button>
             <button type="button" class="btn btn-outline-dark rounded-3 px-3 py-2 fw-semibold" @onclick="DownloadFountain">
                 <i class="bi bi-file-earmark-text me-1"></i>.fountain
@@ -276,12 +279,20 @@ else
         Navigation.NavigateTo($"/projects/{ProjectId}/scenes/{sceneId}/edit");
     }
 
-    private async Task ExportPdf()
+    private async Task DownloadPdf()
     {
-        activeTab = "preview";
-        await InvokeAsync(StateHasChanged);
-        await Task.Delay(50);
-        await JS.InvokeVoidAsync("window.print");
+        if (project == null) return;
+        byte[] pdfBytes = ExportService.GeneratePdf(project, scenes, includeTitlePage, summary);
+        string base64 = Convert.ToBase64String(pdfBytes);
+        string safeName = SanitizeFileName(project.Title);
+        await JS.InvokeVoidAsync("cineNoteDownloadBytes", $"{safeName}.pdf", base64, "application/pdf");
+    }
+
+    private async Task PrintScript()
+    {
+        if (project == null) return;
+        string html = ExportService.BuildPrintableHtml(project, scenes, includeTitlePage, summary);
+        await JS.InvokeVoidAsync("cineNotePrintHtml", project.Title, html);
     }
 
     private async Task DownloadFountain()
