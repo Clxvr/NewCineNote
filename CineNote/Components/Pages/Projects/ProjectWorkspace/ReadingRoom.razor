@@ -3,24 +3,42 @@
 @using CineNote.Models
 @using CineNote.Services
 @inject SceneService SceneService
+@inject CharacterService CharacterService
 @inject MovieProjectService ProjectService
 @inject RuntimeCalculationService RuntimeService
+@inject ScriptExportService ExportService
 @inject AuthService AuthService
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
 
-<div class="section-header">
+<div class="section-header d-print-none">
     <div class="d-flex align-items-center gap-3">
         <img src="/images/icons/icon_film_reel.png" alt="" class="reading-header-icon" />
         <div>
-            <h3 class="fw-bold text-dark mb-0">Хронометр и метраж фильма</h3>
-            <p class="text-muted small mb-0">Расчет экранного времени по объему текста, баланс по актам и прогресс готовности</p>
+            <h3 class="fw-bold text-dark mb-0">Хронометр и экспорт сценария</h3>
+            <p class="text-muted small mb-0">Расчет экранного времени, чистовой формат А4 для PDF и выгрузка в Fountain / JSON</p>
         </div>
     </div>
+
+    @if (!isLoading && project != null)
+    {
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-warning rounded-3 px-3 py-2 fw-semibold text-dark shadow-sm" @onclick="ExportPdf">
+                <i class="bi bi-file-earmark-pdf me-1"></i>Экспорт в PDF (А4)
+            </button>
+            <button type="button" class="btn btn-outline-dark rounded-3 px-3 py-2 fw-semibold" @onclick="DownloadFountain">
+                <i class="bi bi-file-earmark-text me-1"></i>.fountain
+            </button>
+            <button type="button" class="btn btn-outline-secondary rounded-3 px-3 py-2 fw-semibold" @onclick="DownloadJson">
+                <i class="bi bi-filetype-json me-1"></i>.json
+            </button>
+        </div>
+    }
 </div>
 
 @if (isLoading)
 {
-    <div class="text-center py-5">
+    <div class="text-center py-5 d-print-none">
         <div class="spinner-border text-warning" role="status">
             <span class="visually-hidden">Загрузка...</span>
         </div>
@@ -28,13 +46,13 @@
 }
 else if (project == null)
 {
-    <div class="empty-state-card">
+    <div class="empty-state-card d-print-none">
         <p class="text-muted mb-0">Проект не найден или у вас нет прав доступа.</p>
     </div>
 }
 else
 {
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-4 d-print-none">
         <div class="col-6 col-md-3">
             <div class="cine-card p-3 h-100">
                 <div class="text-muted small mb-1"><i class="bi bi-clock-fill text-warning me-1"></i>Хронометраж</div>
@@ -72,17 +90,40 @@ else
         </div>
     </div>
 
+    <div class="search-filter-bar justify-content-between d-print-none">
+        <div class="pill-tab-group btn-group-sm" role="group">
+            <button type="button" class="btn rounded-pill px-3 py-1 fw-semibold @(activeTab == "stats" ? "btn-dark text-white" : "text-muted")"
+                    @onclick='() => activeTab = "stats"'>
+                <i class="bi bi-bar-chart-line me-1"></i>Статистика хронометража
+            </button>
+            <button type="button" class="btn rounded-pill px-3 py-1 fw-semibold @(activeTab == "preview" ? "btn-dark text-white" : "text-muted")"
+                    @onclick='() => activeTab = "preview"'>
+                <i class="bi bi-file-earmark-richtext me-1"></i>Чистовой сценарий (PDF А4)
+            </button>
+        </div>
+
+        @if (activeTab == "preview")
+        {
+            <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" id="includeTitlePage" @bind="includeTitlePage" />
+                <label class="form-check-label small fw-semibold text-dark" for="includeTitlePage">
+                    Включать титульный лист при печати PDF
+                </label>
+            </div>
+        }
+    </div>
+
     @if (!summary.SceneItems.Any())
     {
-        <div class="empty-state-card">
+        <div class="empty-state-card d-print-none">
             <i class="bi bi-film text-warning fs-1 d-block mb-2"></i>
             <h5 class="fw-bold text-dark mb-1">В проекте пока нет сцен</h5>
-            <p class="text-muted small mb-0">Добавьте сцены в поэпизодный план, чтобы рассчитать хронометраж и метраж.</p>
+            <p class="text-muted small mb-0">Добавьте сцены в поэпизодный план, чтобы рассчитать хронометраж и экспортировать сценарий.</p>
         </div>
     }
-    else
+    else if (activeTab == "stats")
     {
-        <div class="cine-card p-0 overflow-hidden">
+        <div class="cine-card p-0 overflow-hidden d-print-none">
             <div class="px-4 py-3 bg-light border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h5 class="fw-bold text-dark m-0 fs-6">
                     <i class="bi bi-bar-chart-line text-warning me-2"></i>Хронометраж по сценам
@@ -133,14 +174,83 @@ else
             </div>
         </div>
     }
+
+    @if (summary.SceneItems.Any())
+    {
+        <div class="a4-paper-container @(activeTab == "preview" ? "" : "d-none d-print-flex")">
+            @if (includeTitlePage)
+            {
+                <div class="a4-title-page">
+                    <div></div>
+                    <div class="a4-title-center">
+                        <div class="a4-title-main">@project.Title</div>
+                        <div class="a4-title-meta">Жанр: @project.Genre.ToDisplayName()</div>
+                        <div class="a4-title-meta mt-4">Автор сценария:</div>
+                        <div class="a4-title-meta fw-bold">@(project.User?.Name ?? AuthService.CurrentUser?.Name ?? "Автор CineNote")</div>
+                        @if (!string.IsNullOrWhiteSpace(project.Logline))
+                        {
+                            <div class="mt-5 px-4 small text-muted">@project.Logline</div>
+                        }
+                    </div>
+                    <div class="a4-title-footer">
+                        <div>Редакция: @DateTime.Now.ToString("dd.MM.yyyy")</div>
+                        <div>Хронометраж: ~@RuntimeCalculationService.FormatMinutes(summary.TotalMinutes) (~@summary.EstimatedPages.ToString("0.#") стр.)</div>
+                        <div>Подготовлено в системе CineNote</div>
+                    </div>
+                </div>
+            }
+
+            <div class="a4-script-page">
+                @foreach (var item in summary.SceneItems)
+                {
+                    var scene = item.Scene;
+                    var lines = ExportService.ConvertHtmlToScreenplayLines(scene.ActionDescription);
+
+                    <div class="a4-scene-block">
+                        <div class="a4-slugline">@scene.SceneNumber. @scene.Slugline</div>
+
+                        @if (!lines.Any())
+                        {
+                            <div class="a4-line-action text-muted fst-italic">Описание сцены отсутствует.</div>
+                        }
+                        else
+                        {
+                            @foreach (var line in lines)
+                            {
+                                @switch (line.Kind)
+                                {
+                                    case ScreenplayLineKind.Character:
+                                        <div class="a4-line-character">@line.Text</div>
+                                        break;
+                                    case ScreenplayLineKind.Parenthetical:
+                                        <div class="a4-line-parenthetical">@(line.Text.StartsWith("(") ? line.Text : $"({line.Text})")</div>
+                                        break;
+                                    case ScreenplayLineKind.SceneHeading:
+                                        <div class="a4-slugline">@line.Text</div>
+                                        break;
+                                    default:
+                                        <div class="a4-line-action">@line.Text</div>
+                                        break;
+                                }
+                            }
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
 }
 
 @code {
     [Parameter] public int ProjectId { get; set; }
 
     private MovieProject? project;
+    private List<Scene> scenes = new();
+    private List<Character> characters = new();
     private ProjectRuntimeSummary summary = new();
     private bool isLoading = true;
+    private string activeTab = "stats";
+    private bool includeTitlePage = true;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -150,7 +260,8 @@ else
 
         if (project != null)
         {
-            var scenes = await SceneService.GetScenesByProjectIdAsync(ProjectId);
+            scenes = await SceneService.GetScenesByProjectIdAsync(ProjectId);
+            characters = await CharacterService.GetCharactersByProjectIdAsync(ProjectId);
             summary = RuntimeService.CalculateProjectRuntime(scenes);
         }
 
@@ -160,5 +271,39 @@ else
     private void OpenScene(int sceneId)
     {
         Navigation.NavigateTo($"/projects/{ProjectId}/scenes/{sceneId}/edit");
+    }
+
+    private async Task ExportPdf()
+    {
+        activeTab = "preview";
+        await InvokeAsync(StateHasChanged);
+        await Task.Delay(50);
+        await JS.InvokeVoidAsync("window.print");
+    }
+
+    private async Task DownloadFountain()
+    {
+        if (project == null) return;
+        string fountain = ExportService.GenerateFountain(project, scenes);
+        string safeName = SanitizeFileName(project.Title);
+        await JS.InvokeVoidAsync("cineNoteDownloadFile", $"{safeName}.fountain", fountain, "text/plain;charset=utf-8");
+    }
+
+    private async Task DownloadJson()
+    {
+        if (project == null) return;
+        string json = ExportService.GenerateJsonStructure(project, scenes, characters);
+        string safeName = SanitizeFileName(project.Title);
+        await JS.InvokeVoidAsync("cineNoteDownloadFile", $"{safeName}_structure.json", json, "application/json;charset=utf-8");
+    }
+
+    private static string SanitizeFileName(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "CineNote_Script";
+        foreach (char c in System.IO.Path.GetInvalidFileNameChars())
+        {
+            name = name.Replace(c, '_');
+        }
+        return name.Trim();
     }
 }
