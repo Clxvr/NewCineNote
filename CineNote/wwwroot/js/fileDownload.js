@@ -7,7 +7,7 @@ window.cineNoteDownloadFile = (filename, content, mimeType) => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
 window.cineNoteDownloadBytes = (filename, base64Data, mimeType) => {
@@ -24,7 +24,7 @@ window.cineNoteDownloadBytes = (filename, base64Data, mimeType) => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
 window.cineNotePrintHtml = (docTitle, bodyHtml) => {

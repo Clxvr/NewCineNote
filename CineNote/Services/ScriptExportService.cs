@@ -15,6 +15,8 @@ namespace CineNote.Services
         static ScriptExportService()
         {
             QuestPDF.Settings.License = LicenseType.Community;
+            QuestPDF.Settings.UseSystemFonts = true;
+            QuestPDF.Settings.ThrowOnMissingFontFamilies = false;
         }
 
         public byte[] GeneratePdf(
