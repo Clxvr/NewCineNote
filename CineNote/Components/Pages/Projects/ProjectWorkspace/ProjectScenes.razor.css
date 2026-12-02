@@ -366,3 +366,12 @@
     opacity: 1;
     color: #F59E0B !important;
 }
+
+.scene-card .card-footer-actions {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.scene-card:hover .card-footer-actions {
+    opacity: 1;
+}
