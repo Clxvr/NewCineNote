@@ -420,6 +420,375 @@ button {
     box-shadow: 0 0 0 0.2rem rgba(245, 158, 11, 0.15);
 }
 
+/* ==========================================================================
+   Тёмная тема (день 21)
+   Переключается атрибутом data-theme="dark" на <html>.
+   ========================================================================== */
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-cream: #0F1115;
+    --cn-bg: #0F1115;
+    --cn-surface: #171B22;
+    --cn-surface-2: #1E232C;
+    --cn-surface-3: #252B36;
+    --cn-border: #2B3240;
+    --cn-text: #E6E9EF;
+    --cn-text-muted: #9AA4B2;
+    --border-subtle: #2B3240;
+    --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.35);
+    --shadow-hover: 0 10px 25px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] body {
+    background-color: var(--cn-bg);
+    color: var(--cn-text);
+}
+
+/* Шапка и подвал */
+html[data-theme="dark"] .top-navbar {
+    background: linear-gradient(135deg, #1B1F27 0%, #141820 100%) !important;
+    border-bottom: 2px solid var(--cn-border) !important;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .navbar-brand {
+    color: #F3F4F6 !important;
+}
+
+html[data-theme="dark"] .navbar-nav .nav-link {
+    color: #D1D5DB !important;
+}
+
+html[data-theme="dark"] .navbar-nav .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .navbar-nav .nav-link.active {
+    background-color: var(--primary-amber) !important;
+    color: #111827 !important;
+}
+
+html[data-theme="dark"] .app-footer {
+    background-color: #12151B !important;
+    border-top-color: var(--cn-border) !important;
+    color: var(--cn-text-muted) !important;
+}
+
+/* Поверхности и карточки */
+html[data-theme="dark"] .cine-card,
+html[data-theme="dark"] .cine-card-lg,
+html[data-theme="dark"] .cine-alert-readonly,
+html[data-theme="dark"] .synopsis-section,
+html[data-theme="dark"] .search-filter-bar,
+html[data-theme="dark"] .empty-state-card,
+html[data-theme="dark"] .empty-state-box,
+html[data-theme="dark"] .workspace-sidebar,
+html[data-theme="dark"] .workspace-content,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .modal-content,
+html[data-theme="dark"] .modal-custom-content,
+html[data-theme="dark"] .dropdown-menu,
+html[data-theme="dark"] .list-group-item,
+html[data-theme="dark"] .accordion-item,
+html[data-theme="dark"] .project-card,
+html[data-theme="dark"] .scene-card,
+html[data-theme="dark"] .character-card,
+html[data-theme="dark"] .act-card {
+    background-color: var(--cn-surface) !important;
+    color: var(--cn-text);
+    border-color: var(--cn-border) !important;
+}
+
+html[data-theme="dark"] .workspace-container {
+    background: var(--cn-bg) !important;
+}
+
+html[data-theme="dark"] .workspace-header {
+    border-bottom-color: var(--cn-border) !important;
+}
+
+html[data-theme="dark"] .workspace-project-title {
+    color: var(--cn-text) !important;
+}
+
+html[data-theme="dark"] .workspace-sidebar-title {
+    color: var(--cn-text-muted) !important;
+}
+
+html[data-theme="dark"] .workspace-sidebar .workspace-nav-link {
+    color: #C7CEDA !important;
+}
+
+html[data-theme="dark"] .workspace-sidebar .workspace-nav-link:hover {
+    background: #2A2416 !important;
+    color: #FCD34D !important;
+}
+
+html[data-theme="dark"] .workspace-cancel-button {
+    background: var(--cn-surface-2) !important;
+    border-color: var(--cn-border) !important;
+    color: var(--cn-text) !important;
+}
+
+html[data-theme="dark"] .act-header,
+html[data-theme="dark"] .act-collapsed-preview {
+    background-color: var(--cn-surface-2) !important;
+}
+
+html[data-theme="dark"] .act-header:hover,
+html[data-theme="dark"] .act-collapsed-preview:hover {
+    background-color: var(--cn-surface-3) !important;
+}
+
+html[data-theme="dark"] .synopsis-editor-area {
+    background-color: var(--cn-surface-2) !important;
+}
+
+html[data-theme="dark"] .project-card .card-title,
+html[data-theme="dark"] .card-title {
+    color: var(--cn-text) !important;
+}
+
+html[data-theme="dark"] .genre-badge {
+    background-color: var(--cn-surface-2) !important;
+    color: #C7CEDA !important;
+    border-color: var(--cn-border) !important;
+}
+
+html[data-theme="dark"] .drag-handle,
+html[data-theme="dark"] .view-switch-btn {
+    color: var(--cn-text-muted) !important;
+}
+
+html[data-theme="dark"] .delete-badge {
+    background-color: #3A1D1D !important;
+    border-color: #7F1D1D !important;
+    color: #FCA5A5 !important;
+}
+
+html[data-theme="dark"] .presence-pip {
+    background-color: #3B4250 !important;
+}
+
+html[data-theme="dark"] .workload-progress {
+    background-color: var(--cn-surface-3) !important;
+}
+
+/* Утилиты Bootstrap, которые используются в разметке */
+html[data-theme="dark"] .text-dark {
+    color: var(--cn-text) !important;
+}
+
+html[data-theme="dark"] .text-muted {
+    color: var(--cn-text-muted) !important;
+}
+
+html[data-theme="dark"] .bg-white {
+    background-color: var(--cn-surface) !important;
+}
+
+html[data-theme="dark"] .bg-light {
+    background-color: var(--cn-surface-2) !important;
+}
+
+html[data-theme="dark"] .border,
+html[data-theme="dark"] .border-top,
+html[data-theme="dark"] .border-bottom,
+html[data-theme="dark"] .border-start,
+html[data-theme="dark"] .border-end {
+    border-color: var(--cn-border) !important;
+}
+
+html[data-theme="dark"] .vr {
+    background-color: var(--cn-border) !important;
+    opacity: 1;
+}
+
+/* Формы */
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .form-select,
+html[data-theme="dark"] .input-group-text,
+html[data-theme="dark"] textarea {
+    background-color: var(--cn-surface-2);
+    border-color: var(--cn-border);
+    color: var(--cn-text);
+}
+
+html[data-theme="dark"] .form-control::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #6B7280;
+}
+
+html[data-theme="dark"] .form-control:focus,
+html[data-theme="dark"] .form-select:focus {
+    background-color: var(--cn-surface-2);
+    border-color: var(--primary-amber);
+    color: var(--cn-text);
+}
+
+html[data-theme="dark"] .form-check-input {
+    background-color: var(--cn-surface-3);
+    border-color: #4B5563;
+}
+
+html[data-theme="dark"] .form-check-input:checked {
+    background-color: var(--primary-amber);
+    border-color: var(--primary-amber);
+}
+
+html[data-theme="dark"] .search-input-wrapper .form-control,
+html[data-theme="dark"] .filter-select {
+    background-color: var(--cn-surface-2) !important;
+    border-color: var(--cn-border) !important;
+    color: var(--cn-text) !important;
+}
+
+html[data-theme="dark"] .search-input-wrapper .form-control:focus,
+html[data-theme="dark"] .filter-select:focus {
+    background-color: var(--cn-surface-2) !important;
+    border-color: var(--primary-amber) !important;
+}
+
+/* Кнопки */
+html[data-theme="dark"] .btn-outline-dark {
+    color: var(--cn-text) !important;
+    border-color: #4B5563 !important;
+}
+
+html[data-theme="dark"] .btn-outline-dark:hover {
+    background-color: var(--cn-text) !important;
+    border-color: var(--cn-text) !important;
+    color: #111827 !important;
+}
+
+html[data-theme="dark"] .btn-dark {
+    background-color: #E5E7EB !important;
+    border-color: #E5E7EB !important;
+    color: #111827 !important;
+}
+
+html[data-theme="dark"] .btn-dark:hover {
+    background-color: #FFFFFF !important;
+    border-color: #FFFFFF !important;
+    color: #111827 !important;
+}
+
+html[data-theme="dark"] .btn-light {
+    background-color: var(--cn-surface-2) !important;
+    border-color: var(--cn-border) !important;
+    color: var(--cn-text) !important;
+}
+
+html[data-theme="dark"] .btn-outline-secondary {
+    color: #C7CEDA !important;
+    border-color: #4B5563 !important;
+}
+
+html[data-theme="dark"] .btn-outline-secondary:hover {
+    background-color: #4B5563 !important;
+    border-color: #4B5563 !important;
+    color: #FFFFFF !important;
+}
+
+/* Таблицы */
+html[data-theme="dark"] .table {
+    --bs-table-color: var(--cn-text);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--cn-border);
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.03);
+    --bs-table-striped-color: var(--cn-text);
+    --bs-table-hover-bg: rgba(255, 255, 255, 0.05);
+    --bs-table-hover-color: var(--cn-text);
+    color: var(--cn-text);
+}
+
+/* Уведомления */
+html[data-theme="dark"] .alert-warning {
+    background-color: #3A2A10;
+    border-color: #5A4218;
+    color: #FCD34D;
+}
+
+html[data-theme="dark"] .alert-danger {
+    background-color: #3A1D1D;
+    border-color: #7F1D1D;
+    color: #FCA5A5;
+}
+
+html[data-theme="dark"] .alert-success {
+    background-color: #14301F;
+    border-color: #1F5A34;
+    color: #86EFAC;
+}
+
+html[data-theme="dark"] .alert-info {
+    background-color: #132B3A;
+    border-color: #1E4A63;
+    color: #7DD3FC;
+}
+
+/* Редактор Quill */
+html[data-theme="dark"] .ql-toolbar.ql-snow,
+html[data-theme="dark"] .ql-container.ql-snow {
+    background-color: var(--cn-surface-2);
+    border-color: var(--cn-border);
+    color: var(--cn-text);
+}
+
+html[data-theme="dark"] .ql-editor {
+    color: var(--cn-text);
+}
+
+html[data-theme="dark"] .ql-editor.ql-blank::before {
+    color: #6B7280;
+}
+
+html[data-theme="dark"] .ql-snow .ql-stroke {
+    stroke: #C7CEDA;
+}
+
+html[data-theme="dark"] .ql-snow .ql-fill {
+    fill: #C7CEDA;
+}
+
+html[data-theme="dark"] .ql-snow .ql-picker {
+    color: #C7CEDA;
+}
+
+html[data-theme="dark"] .ql-snow .ql-picker-options {
+    background-color: var(--cn-surface-3);
+    border-color: var(--cn-border);
+}
+
+/* Страница профиля */
+.profile-avatar {
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-amber) 0%, var(--primary-amber-hover) 100%);
+    color: #111827;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.theme-toggle {
+    white-space: nowrap;
+}
+
+@media print {
+    html[data-theme="dark"],
+    html[data-theme="dark"] body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+    }
+}
+
 @media print {
     .top-navbar,
     .app-footer,

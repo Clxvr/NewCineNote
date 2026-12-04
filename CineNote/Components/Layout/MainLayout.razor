@@ -1,6 +1,7 @@
 @inherits LayoutComponentBase
 @using CineNote.Services
 @inject AuthService AuthService
+@inject ThemeService ThemeService
 @inject NavigationManager Navigation
 @implements IDisposable
 
@@ -41,8 +42,13 @@
                     @if (AuthService.IsLoggedIn && AuthService.CurrentUser != null)
                     {
                         <li class="nav-item ms-lg-2">
+                            <a class="btn btn-sm btn-outline-dark px-3 rounded-pill" href="/profile" title="Личный кабинет">
+                                <i class="bi bi-person-circle me-1"></i>@AuthService.CurrentUser.Name
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <button class="btn btn-sm btn-outline-dark px-3 rounded-pill" @onclick="HandleLogout">
-                                Выйти (@AuthService.CurrentUser.Name)
+                                Выйти
                             </button>
                         </li>
                     }
@@ -54,6 +60,17 @@
                             </a>
                         </li>
                     }
+
+                    <li class="nav-item ms-lg-2">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-dark px-3 rounded-pill theme-toggle"
+                                @onclick="ToggleTheme"
+                                title="@(ThemeService.IsDark ? "Включить светлую тему" : "Включить тёмную тему")"
+                                aria-label="Переключить тему">
+                            <i class="bi @(ThemeService.IsDark ? "bi-sun-fill" : "bi-moon-stars-fill") me-1"></i>
+                            <span class="d-none d-xl-inline">@(ThemeService.IsDark ? "Светлая" : "Тёмная")</span>
+                        </button>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -76,6 +93,7 @@
     protected override void OnInitialized()
     {
         AuthService.OnChange += StateHasChanged;
+        ThemeService.OnChange += StateHasChanged;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -83,8 +101,14 @@
         if (firstRender)
         {
             await AuthService.InitializeAsync();
+            await ThemeService.InitializeAsync();
             StateHasChanged();
         }
+    }
+
+    private async Task ToggleTheme()
+    {
+        await ThemeService.ToggleAsync();
     }
 
     private async Task HandleLogout()
@@ -96,5 +120,6 @@
     public void Dispose()
     {
         AuthService.OnChange -= StateHasChanged;
+        ThemeService.OnChange -= StateHasChanged;
     }
 }

@@ -67,6 +67,11 @@ namespace CineNote.Services
 
         public async Task Login(User user)
         {
+            await RefreshSessionAsync(user);
+        }
+
+        public async Task RefreshSessionAsync(User user)
+        {
             CurrentUser = user;
             var session = new UserSession(user.Id, user.Name, user.Email, user.GlobalRole, user.IsEmailConfirmed);
             var sessionJson = JsonSerializer.Serialize(session);

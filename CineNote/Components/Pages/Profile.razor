@@ -1,0 +1,356 @@
+@page "/profile"
+@using System.ComponentModel.DataAnnotations
+@using CineNote.Models
+@using CineNote.Services
+@inject AuthService AuthService
+@inject UserService UserService
+@inject NavigationManager Navigation
+@implements IDisposable
+
+<div class="container mt-4 profile-container" style="max-width: 980px;">
+
+    @if (!AuthService.IsLoggedIn || AuthService.CurrentUser == null)
+    {
+        <div class="alert alert-warning shadow-sm p-4 rounded-4">
+            <h4 class="fw-bold mb-2">Требуется авторизация</h4>
+            <p class="mb-3">Чтобы открыть личный кабинет, войдите в аккаунт CineNote.</p>
+            <a href="/login" class="btn btn-dark">Войти в аккаунт</a>
+        </div>
+    }
+    else if (isLoading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-warning" role="status"></div>
+            <p class="text-muted mt-2">Загрузка профиля...</p>
+        </div>
+    }
+    else if (currentUser == null)
+    {
+        <div class="alert alert-danger shadow-sm p-4 rounded-4">
+            <h4 class="fw-bold mb-2">Профиль недоступен</h4>
+            <p class="mb-0">Не удалось загрузить данные пользователя. Попробуйте выйти и войти снова.</p>
+        </div>
+    }
+    else
+    {
+        <div class="section-header">
+            <div class="d-flex align-items-center gap-3">
+                <div class="profile-avatar">@Initials</div>
+                <div>
+                    <h2 class="fw-bold mb-1">@currentUser.Name</h2>
+                    <p class="text-muted mb-0">@currentUser.Email</p>
+                </div>
+            </div>
+            <a href="/projects" class="btn btn-outline-dark btn-sm rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i>К проектам
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-lg-7">
+                <div class="cine-card h-100">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="bi bi-person-lines-fill text-warning fs-4"></i>
+                        <div>
+                            <h5 class="fw-bold mb-0">Личные данные</h5>
+                            <p class="text-muted small mb-0">Имя и адрес электронной почты учётной записи</p>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(profileMessage))
+                    {
+                        <div class="alert @(profileMessageIsError ? "alert-danger" : "alert-success") py-2 small mb-3">
+                            @profileMessage
+                        </div>
+                    }
+
+                    <EditForm Model="@profileModel" OnValidSubmit="SaveProfile">
+                        <DataAnnotationsValidator />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Имя</label>
+                            <InputText class="form-control" @bind-Value="profileModel.Name" placeholder="Ваше имя" />
+                            <ValidationMessage For="@(() => profileModel.Name)" class="text-danger small" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Email</label>
+                            <InputText class="form-control" @bind-Value="profileModel.Email" placeholder="example@mail.com" />
+                            <ValidationMessage For="@(() => profileModel.Email)" class="text-danger small" />
+                            <div class="form-text">На этот адрес приходят служебные уведомления CineNote.</div>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-warning px-4 fw-semibold text-dark"
+                                disabled="@isSavingProfile">
+                            <i class="bi bi-check-lg me-1"></i>
+                            @(isSavingProfile ? "Сохранение..." : "Сохранить изменения")
+                        </button>
+                    </EditForm>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-5">
+                <div class="cine-card mb-4">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="bi bi-shield-lock-fill text-warning fs-4"></i>
+                        <div>
+                            <h5 class="fw-bold mb-0">Смена пароля</h5>
+                            <p class="text-muted small mb-0">Для смены пароля подтвердите текущий</p>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(passwordMessage))
+                    {
+                        <div class="alert @(passwordMessageIsError ? "alert-danger" : "alert-success") py-2 small mb-3">
+                            @passwordMessage
+                        </div>
+                    }
+
+                    <EditForm Model="@passwordModel" OnValidSubmit="ChangePassword" @key="passwordFormKey">
+                        <DataAnnotationsValidator />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Текущий пароль</label>
+                            <InputText type="password" class="form-control" @bind-Value="passwordModel.CurrentPassword" />
+                            <ValidationMessage For="@(() => passwordModel.CurrentPassword)" class="text-danger small" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Новый пароль</label>
+                            <InputText type="password" class="form-control" @bind-Value="passwordModel.NewPassword" />
+                            <ValidationMessage For="@(() => passwordModel.NewPassword)" class="text-danger small" />
+                            <div class="form-text">Минимум 8 символов, заглавная и строчная буквы, цифра.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Повторите новый пароль</label>
+                            <InputText type="password" class="form-control" @bind-Value="passwordModel.ConfirmPassword" />
+                            <ValidationMessage For="@(() => passwordModel.ConfirmPassword)" class="text-danger small" />
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-dark px-4 fw-semibold"
+                                disabled="@isSavingPassword">
+                            <i class="bi bi-key-fill me-1"></i>
+                            @(isSavingPassword ? "Сохранение..." : "Изменить пароль")
+                        </button>
+                    </EditForm>
+                </div>
+
+                <div class="cine-card">
+                    <h6 class="fw-bold text-uppercase text-muted small mb-3">Об учётной записи</h6>
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted small">Роль</span>
+                        <span class="badge bg-warning-subtle text-dark border border-warning-subtle">@currentUser.GlobalRole</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted small">Email</span>
+                        @if (currentUser.IsEmailConfirmed)
+                        {
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                <i class="bi bi-check-circle-fill me-1"></i>Подтверждён
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                <i class="bi bi-exclamation-circle-fill me-1"></i>Не подтверждён
+                            </span>
+                        }
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">ID пользователя</span>
+                        <span class="text-muted small">#@currentUser.Id</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private User? currentUser;
+    private ProfileFormModel profileModel = new();
+    private PasswordFormModel passwordModel = new();
+
+    private bool isLoading = true;
+    private bool loaded;
+    private bool isSavingProfile;
+    private bool isSavingPassword;
+
+    private string? profileMessage;
+    private bool profileMessageIsError;
+    private string? passwordMessage;
+    private bool passwordMessageIsError;
+    private int passwordFormKey;
+
+    private string Initials
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(profileModel.Name))
+            {
+                return "CN";
+            }
+
+            var parts = profileModel.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return string.Join("", parts.Take(2).Select(p => char.ToUpperInvariant(p[0])));
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        AuthService.OnChange += HandleAuthChanged;
+
+        if (AuthService.IsLoggedIn && AuthService.CurrentUser != null)
+        {
+            await LoadProfileAsync();
+        }
+        else
+        {
+            isLoading = false;
+        }
+    }
+
+    private void HandleAuthChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            if (!loaded && AuthService.IsLoggedIn && AuthService.CurrentUser != null)
+            {
+                await LoadProfileAsync();
+            }
+
+            StateHasChanged();
+        });
+    }
+
+    private async Task LoadProfileAsync()
+    {
+        if (AuthService.CurrentUser == null)
+        {
+            isLoading = false;
+            return;
+        }
+
+        isLoading = true;
+
+        var user = await UserService.GetUserByIdAsync(AuthService.CurrentUser.Id);
+
+        if (user != null)
+        {
+            currentUser = user;
+            profileModel = new ProfileFormModel
+            {
+                Name = user.Name,
+                Email = user.Email
+            };
+            loaded = true;
+        }
+
+        isLoading = false;
+    }
+
+    private async Task SaveProfile()
+    {
+        if (currentUser == null)
+        {
+            return;
+        }
+
+        isSavingProfile = true;
+        profileMessage = null;
+
+        try
+        {
+            var result = await UserService.UpdateProfileAsync(
+                currentUser.Id,
+                profileModel.Name,
+                profileModel.Email);
+
+            profileMessage = result.Message;
+            profileMessageIsError = !result.Success;
+
+            if (result.Success && result.User != null)
+            {
+                currentUser = result.User;
+                profileModel.Name = result.User.Name;
+                profileModel.Email = result.User.Email;
+                await AuthService.RefreshSessionAsync(result.User);
+            }
+        }
+        finally
+        {
+            isSavingProfile = false;
+        }
+    }
+
+    private async Task ChangePassword()
+    {
+        if (currentUser == null)
+        {
+            return;
+        }
+
+        isSavingPassword = true;
+        passwordMessage = null;
+
+        try
+        {
+            var result = await UserService.ChangePasswordAsync(
+                currentUser.Id,
+                passwordModel.CurrentPassword,
+                passwordModel.NewPassword);
+
+            passwordMessage = result.Message;
+            passwordMessageIsError = !result.Success;
+
+            if (result.Success)
+            {
+                passwordModel = new PasswordFormModel();
+                passwordFormKey++;
+            }
+        }
+        finally
+        {
+            isSavingPassword = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        AuthService.OnChange -= HandleAuthChanged;
+    }
+
+    public class ProfileFormModel
+    {
+        [Required(ErrorMessage = "Укажите имя.")]
+        [StringLength(50, ErrorMessage = "Имя не должно превышать 50 символов.")]
+        public string Name { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Укажите Email.")]
+        [EmailAddress(ErrorMessage = "Некорректный формат Email.")]
+        [StringLength(100, ErrorMessage = "Email не должен превышать 100 символов.")]
+        public string Email { get; set; } = string.Empty;
+    }
+
+    public class PasswordFormModel
+    {
+        [Required(ErrorMessage = "Введите текущий пароль.")]
+        public string CurrentPassword { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Введите новый пароль.")]
+        [StringLength(100, MinimumLength = 8, ErrorMessage = "Пароль должен содержать минимум 8 символов.")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$",
+            ErrorMessage = "Пароль должен содержать строчную и заглавную буквы и цифру.")]
+        public string NewPassword { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Повторите новый пароль.")]
+        [Compare(nameof(NewPassword), ErrorMessage = "Пароли не совпадают.")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+}

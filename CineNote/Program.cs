@@ -26,6 +26,7 @@ builder.Services.AddScoped<ProjectShareService>();
 builder.Services.AddScoped<BreakdownService>();
 builder.Services.AddScoped<RuntimeCalculationService>();
 builder.Services.AddScoped<ScriptExportService>();
+builder.Services.AddScoped<ThemeService>();
 
 var app = builder.Build();
 
