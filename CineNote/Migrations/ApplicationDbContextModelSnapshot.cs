@@ -386,6 +386,14 @@ namespace CineNote.Migrations
                         .HasColumnType("nvarchar(100)")
                         .HasColumnName("password");
 
+                    b.Property<string>("PasswordResetCode")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("password_reset_code");
+
+                    b.Property<DateTime?>("PasswordResetCodeExpiresAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("password_reset_expires_at");
+
                     b.Property<string>("VerificationCode")
                         .HasColumnType("nvarchar(max)");
 

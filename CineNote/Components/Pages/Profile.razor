@@ -4,6 +4,7 @@
 @using CineNote.Services
 @inject AuthService AuthService
 @inject UserService UserService
+@inject ThemeService ThemeService
 @inject NavigationManager Navigation
 @implements IDisposable
 
@@ -53,7 +54,7 @@
                         <i class="bi bi-person-lines-fill text-warning fs-4"></i>
                         <div>
                             <h5 class="fw-bold mb-0">Личные данные</h5>
-                            <p class="text-muted small mb-0">Имя и адрес электронной почты учётной записи</p>
+                            <p class="text-muted small mb-0">Имя, почта и роль в проекте</p>
                         </div>
                     </div>
 
@@ -77,7 +78,18 @@
                             <label class="form-label fw-semibold">Email</label>
                             <InputText class="form-control" @bind-Value="profileModel.Email" placeholder="example@mail.com" />
                             <ValidationMessage For="@(() => profileModel.Email)" class="text-danger small" />
-                            <div class="form-text">На этот адрес приходят служебные уведомления CineNote.</div>
+                            <div class="form-text">На этот адрес приходят служебные уведомления и коды подтверждения.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Роль</label>
+                            <InputSelect class="form-select" @bind-Value="profileModel.Role">
+                                @foreach (var role in UserRole.All)
+                                {
+                                    <option value="@role">@role</option>
+                                }
+                            </InputSelect>
+                            <div class="form-text">Сценарист, режиссёр, актёр или любитель — выберите то, что ближе.</div>
                         </div>
 
                         <button type="submit"
@@ -90,82 +102,53 @@
                 </div>
             </div>
 
-            <div class="col-12 col-lg-5">
-                <div class="cine-card mb-4">
+            <div class="col-12 col-lg-5 d-flex flex-column gap-4">
+                <div class="cine-card">
                     <div class="d-flex align-items-center gap-2 mb-3">
                         <i class="bi bi-shield-lock-fill text-warning fs-4"></i>
                         <div>
-                            <h5 class="fw-bold mb-0">Смена пароля</h5>
-                            <p class="text-muted small mb-0">Для смены пароля подтвердите текущий</p>
+                            <h5 class="fw-bold mb-0">Безопасность</h5>
+                            <p class="text-muted small mb-0">Смена пароля по коду из письма</p>
                         </div>
                     </div>
 
-                    @if (!string.IsNullOrEmpty(passwordMessage))
-                    {
-                        <div class="alert @(passwordMessageIsError ? "alert-danger" : "alert-success") py-2 small mb-3">
-                            @passwordMessage
-                        </div>
-                    }
+                    <p class="text-muted small mb-3">
+                        Пароль меняется по одноразовому коду, который придёт на вашу почту.
+                        Текущий пароль помнить не обязательно.
+                    </p>
 
-                    <EditForm Model="@passwordModel" OnValidSubmit="ChangePassword" @key="passwordFormKey">
-                        <DataAnnotationsValidator />
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Текущий пароль</label>
-                            <InputText type="password" class="form-control" @bind-Value="passwordModel.CurrentPassword" />
-                            <ValidationMessage For="@(() => passwordModel.CurrentPassword)" class="text-danger small" />
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Новый пароль</label>
-                            <InputText type="password" class="form-control" @bind-Value="passwordModel.NewPassword" />
-                            <ValidationMessage For="@(() => passwordModel.NewPassword)" class="text-danger small" />
-                            <div class="form-text">Минимум 8 символов, заглавная и строчная буквы, цифра.</div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Повторите новый пароль</label>
-                            <InputText type="password" class="form-control" @bind-Value="passwordModel.ConfirmPassword" />
-                            <ValidationMessage For="@(() => passwordModel.ConfirmPassword)" class="text-danger small" />
-                        </div>
-
-                        <button type="submit"
-                                class="btn btn-dark px-4 fw-semibold"
-                                disabled="@isSavingPassword">
-                            <i class="bi bi-key-fill me-1"></i>
-                            @(isSavingPassword ? "Сохранение..." : "Изменить пароль")
-                        </button>
-                    </EditForm>
+                    <a href="@ChangePasswordUrl" class="btn btn-outline-dark w-100 rounded-3 fw-semibold">
+                        <i class="bi bi-envelope-at me-2"></i>Сменить пароль по почте
+                    </a>
                 </div>
 
                 <div class="cine-card">
-                    <h6 class="fw-bold text-uppercase text-muted small mb-3">Об учётной записи</h6>
-
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted small">Роль</span>
-                        <span class="badge bg-warning-subtle text-dark border border-warning-subtle">@currentUser.GlobalRole</span>
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="bi bi-palette-fill text-warning fs-4"></i>
+                        <div>
+                            <h5 class="fw-bold mb-0">Оформление</h5>
+                            <p class="text-muted small mb-0">Тема интерфейса CineNote</p>
+                        </div>
                     </div>
 
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted small">Email</span>
-                        @if (currentUser.IsEmailConfirmed)
-                        {
-                            <span class="badge bg-success-subtle text-success border border-success-subtle">
-                                <i class="bi bi-check-circle-fill me-1"></i>Подтверждён
-                            </span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
-                                <i class="bi bi-exclamation-circle-fill me-1"></i>Не подтверждён
-                            </span>
-                        }
-                    </div>
+                    <p class="text-muted small mb-3">
+                        Сейчас включена <strong>@(ThemeService.IsDark ? "тёмная" : "светлая")</strong> тема.
+                    </p>
 
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="text-muted small">ID пользователя</span>
-                        <span class="text-muted small">#@currentUser.Id</span>
-                    </div>
+                    <button type="button"
+                            class="btn btn-outline-dark w-100 rounded-3 fw-semibold"
+                            @onclick="ToggleTheme">
+                        <i class="bi @(ThemeService.IsDark ? "bi-sun-fill" : "bi-moon-stars-fill") me-2"></i>
+                        @(ThemeService.IsDark ? "Включить светлую тему" : "Включить тёмную тему")
+                    </button>
+                </div>
+
+                <div class="cine-card">
+                    <button type="button"
+                            class="btn btn-outline-danger w-100 rounded-3 fw-semibold"
+                            @onclick="HandleLogout">
+                        <i class="bi bi-box-arrow-right me-2"></i>Выйти из аккаунта
+                    </button>
                 </div>
             </div>
         </div>
@@ -175,18 +158,12 @@
 @code {
     private User? currentUser;
     private ProfileFormModel profileModel = new();
-    private PasswordFormModel passwordModel = new();
 
     private bool isLoading = true;
     private bool loaded;
     private bool isSavingProfile;
-    private bool isSavingPassword;
-
     private string? profileMessage;
     private bool profileMessageIsError;
-    private string? passwordMessage;
-    private bool passwordMessageIsError;
-    private int passwordFormKey;
 
     private string Initials
     {
@@ -201,6 +178,11 @@
             return string.Join("", parts.Take(2).Select(p => char.ToUpperInvariant(p[0])));
         }
     }
+
+    private string ChangePasswordUrl =>
+        currentUser == null
+            ? "/forgot-password"
+            : $"/forgot-password?email={Uri.EscapeDataString(currentUser.Email)}";
 
     protected override async Task OnInitializedAsync()
     {
@@ -247,7 +229,8 @@
             profileModel = new ProfileFormModel
             {
                 Name = user.Name,
-                Email = user.Email
+                Email = user.Email,
+                Role = UserRole.Normalize(user.GlobalRole)
             };
             loaded = true;
         }
@@ -270,7 +253,8 @@
             var result = await UserService.UpdateProfileAsync(
                 currentUser.Id,
                 profileModel.Name,
-                profileModel.Email);
+                profileModel.Email,
+                profileModel.Role);
 
             profileMessage = result.Message;
             profileMessageIsError = !result.Success;
@@ -280,6 +264,7 @@
                 currentUser = result.User;
                 profileModel.Name = result.User.Name;
                 profileModel.Email = result.User.Email;
+                profileModel.Role = UserRole.Normalize(result.User.GlobalRole);
                 await AuthService.RefreshSessionAsync(result.User);
             }
         }
@@ -289,36 +274,16 @@
         }
     }
 
-    private async Task ChangePassword()
+    private async Task ToggleTheme()
     {
-        if (currentUser == null)
-        {
-            return;
-        }
+        await ThemeService.ToggleAsync();
+        StateHasChanged();
+    }
 
-        isSavingPassword = true;
-        passwordMessage = null;
-
-        try
-        {
-            var result = await UserService.ChangePasswordAsync(
-                currentUser.Id,
-                passwordModel.CurrentPassword,
-                passwordModel.NewPassword);
-
-            passwordMessage = result.Message;
-            passwordMessageIsError = !result.Success;
-
-            if (result.Success)
-            {
-                passwordModel = new PasswordFormModel();
-                passwordFormKey++;
-            }
-        }
-        finally
-        {
-            isSavingPassword = false;
-        }
+    private async Task HandleLogout()
+    {
+        await AuthService.Logout();
+        Navigation.NavigateTo("/");
     }
 
     public void Dispose()
@@ -336,21 +301,8 @@
         [EmailAddress(ErrorMessage = "Некорректный формат Email.")]
         [StringLength(100, ErrorMessage = "Email не должен превышать 100 символов.")]
         public string Email { get; set; } = string.Empty;
-    }
 
-    public class PasswordFormModel
-    {
-        [Required(ErrorMessage = "Введите текущий пароль.")]
-        public string CurrentPassword { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "Введите новый пароль.")]
-        [StringLength(100, MinimumLength = 8, ErrorMessage = "Пароль должен содержать минимум 8 символов.")]
-        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$",
-            ErrorMessage = "Пароль должен содержать строчную и заглавную буквы и цифру.")]
-        public string NewPassword { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "Повторите новый пароль.")]
-        [Compare(nameof(NewPassword), ErrorMessage = "Пароли не совпадают.")]
-        public string ConfirmPassword { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Выберите роль.")]
+        public string Role { get; set; } = UserRole.Screenwriter;
     }
 }

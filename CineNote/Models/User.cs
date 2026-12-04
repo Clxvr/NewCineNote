@@ -27,9 +27,15 @@ namespace CineNote.Models
         public string Password { get; set; } = string.Empty;
 
         [Column("global_role")]
-        public string GlobalRole { get; set; } = "Сценарист";
+        public string GlobalRole { get; set; } = UserRole.Screenwriter;
         public string? VerificationCode { get; set; }
         public bool IsEmailConfirmed { get; set; } = false;
+
+        [Column("password_reset_code")]
+        public string? PasswordResetCode { get; set; }
+
+        [Column("password_reset_expires_at")]
+        public DateTime? PasswordResetCodeExpiresAt { get; set; }
 
         public ICollection<MovieProject> MovieProjects { get; set; } = new List<MovieProject>();
         public ICollection<ProjectShare> ProjectShares { get; set; } = new List<ProjectShare>();

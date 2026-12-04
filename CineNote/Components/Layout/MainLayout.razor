@@ -2,7 +2,6 @@
 @using CineNote.Services
 @inject AuthService AuthService
 @inject ThemeService ThemeService
-@inject NavigationManager Navigation
 @implements IDisposable
 
 <div class="page-wrapper d-flex flex-column min-vh-100">
@@ -42,14 +41,9 @@
                     @if (AuthService.IsLoggedIn && AuthService.CurrentUser != null)
                     {
                         <li class="nav-item ms-lg-2">
-                            <a class="btn btn-sm btn-outline-dark px-3 rounded-pill" href="/profile" title="Личный кабинет">
-                                <i class="bi bi-person-circle me-1"></i>@AuthService.CurrentUser.Name
+                            <a class="profile-avatar-link" href="/profile" title="Личный кабинет: @AuthService.CurrentUser.Name">
+                                <span class="profile-avatar profile-avatar-sm">@UserInitial</span>
                             </a>
-                        </li>
-                        <li class="nav-item">
-                            <button class="btn btn-sm btn-outline-dark px-3 rounded-pill" @onclick="HandleLogout">
-                                Выйти
-                            </button>
                         </li>
                     }
                     else
@@ -60,17 +54,6 @@
                             </a>
                         </li>
                     }
-
-                    <li class="nav-item ms-lg-2">
-                        <button type="button"
-                                class="btn btn-sm btn-outline-dark px-3 rounded-pill theme-toggle"
-                                @onclick="ToggleTheme"
-                                title="@(ThemeService.IsDark ? "Включить светлую тему" : "Включить тёмную тему")"
-                                aria-label="Переключить тему">
-                            <i class="bi @(ThemeService.IsDark ? "bi-sun-fill" : "bi-moon-stars-fill") me-1"></i>
-                            <span class="d-none d-xl-inline">@(ThemeService.IsDark ? "Светлая" : "Тёмная")</span>
-                        </button>
-                    </li>
                 </ul>
             </div>
         </div>
@@ -90,10 +73,20 @@
 </div>
 
 @code {
+    private string UserInitial
+    {
+        get
+        {
+            var name = AuthService.CurrentUser?.Name;
+            return string.IsNullOrWhiteSpace(name)
+                ? "?"
+                : char.ToUpperInvariant(name.Trim()[0]).ToString();
+        }
+    }
+
     protected override void OnInitialized()
     {
         AuthService.OnChange += StateHasChanged;
-        ThemeService.OnChange += StateHasChanged;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -106,20 +99,8 @@
         }
     }
 
-    private async Task ToggleTheme()
-    {
-        await ThemeService.ToggleAsync();
-    }
-
-    private async Task HandleLogout()
-    {
-        await AuthService.Logout();
-        Navigation.NavigateTo("/");
-    }
-
     public void Dispose()
     {
         AuthService.OnChange -= StateHasChanged;
-        ThemeService.OnChange -= StateHasChanged;
     }
 }

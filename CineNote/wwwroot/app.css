@@ -781,6 +781,104 @@ html[data-theme="dark"] .ql-snow .ql-picker-options {
     white-space: nowrap;
 }
 
+.profile-avatar-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    border-radius: 50%;
+}
+
+.profile-avatar-sm {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    font-size: 0.95rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profile-avatar-link:hover .profile-avatar-sm {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+/* Таблицы в тёмной теме: заголовки, строки и hover */
+html[data-theme="dark"] .table {
+    --bs-table-color: var(--cn-text);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--cn-border);
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.03);
+    --bs-table-striped-color: var(--cn-text);
+    --bs-table-hover-bg: var(--cn-surface-3);
+    --bs-table-hover-color: var(--cn-text);
+    color: var(--cn-text);
+}
+
+html[data-theme="dark"] .table-light {
+    --bs-table-color: var(--cn-text-muted);
+    --bs-table-bg: var(--cn-surface-2);
+}
+
+html[data-theme="dark"] .table > thead > tr > th,
+html[data-theme="dark"] .table-light > tr > th {
+    background-color: var(--cn-surface-2) !important;
+    color: var(--cn-text-muted) !important;
+    border-color: var(--cn-border) !important;
+}
+
+html[data-theme="dark"] .table > tbody > tr > td,
+html[data-theme="dark"] .table > tbody > tr > th {
+    background-color: transparent !important;
+    color: var(--cn-text);
+    border-color: var(--cn-border) !important;
+}
+
+html[data-theme="dark"] .table > tbody > tr:hover > td,
+html[data-theme="dark"] .table > tbody > tr:hover > th {
+    background-color: var(--cn-surface-3) !important;
+}
+
+html[data-theme="dark"] .table > tbody > tr.owner-row > td {
+    background-color: #2A2416 !important;
+}
+
+html[data-theme="dark"] .owner-row {
+    background-color: #2A2416 !important;
+}
+
+html[data-theme="dark"] .breakdown-row:hover,
+html[data-theme="dark"] .runtime-row:hover {
+    background-color: var(--cn-surface-3) !important;
+}
+
+html[data-theme="dark"] .text-secondary {
+    color: var(--cn-text-muted) !important;
+}
+
+html[data-theme="dark"] .role-select {
+    background-color: var(--cn-surface-2) !important;
+    border-color: var(--cn-border) !important;
+    color: var(--cn-text) !important;
+}
+
+html[data-theme="dark"] .owner-avatar {
+    background: #3A2A10 !important;
+    border-color: #5A4218 !important;
+    color: #FCD34D !important;
+}
+
+html[data-theme="dark"] .collaborator-avatar {
+    background: #132B3A !important;
+    border-color: #1E4A63 !important;
+    color: #7DD3FC !important;
+}
+
+html[data-theme="dark"] .share-header-icon {
+    background: #2A2416 !important;
+    border-color: #5A4218 !important;
+}
+
 @media print {
     html[data-theme="dark"],
     html[data-theme="dark"] body {

@@ -40,7 +40,7 @@ namespace CineNote.Services
         }
 
         public async Task<(bool Success, string Message, User? User)> UpdateProfileAsync(
-            int userId, string name, string email)
+            int userId, string name, string email, string role)
         {
             name = (name ?? string.Empty).Trim();
             email = (email ?? string.Empty).Trim().ToLowerInvariant();
@@ -73,47 +73,66 @@ namespace CineNote.Services
 
             user.Name = name;
             user.Email = email;
+            user.GlobalRole = UserRole.Normalize(role);
 
             await context.SaveChangesAsync();
 
             return (true, "Личные данные сохранены.", user);
         }
 
-        public async Task<(bool Success, string Message)> ChangePasswordAsync(
-            int userId, string currentPassword, string newPassword)
+        public async Task<bool> SetPasswordResetCodeAsync(int userId, string code, DateTime expiresAt)
         {
-            if (string.IsNullOrWhiteSpace(currentPassword))
-            {
-                return (false, "Введите текущий пароль.");
-            }
-
-            if (string.IsNullOrWhiteSpace(newPassword))
-            {
-                return (false, "Введите новый пароль.");
-            }
-
             using var context = await _contextFactory.CreateDbContextAsync();
 
             var user = await context.Users.FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null)
             {
-                return (false, "Пользователь не найден.");
+                return false;
             }
 
-            if (!BCrypt.Net.BCrypt.Verify(currentPassword, user.Password))
+            user.PasswordResetCode = code;
+            user.PasswordResetCodeExpiresAt = expiresAt;
+
+            await context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<(bool Success, string Message)> ResetPasswordAsync(
+            string email, string code, string newPassword)
+        {
+            email = (email ?? string.Empty).Trim().ToLowerInvariant();
+            code = (code ?? string.Empty).Trim();
+
+            using var context = await _contextFactory.CreateDbContextAsync();
+
+            var user = await context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == email);
+            if (user == null)
             {
-                return (false, "Текущий пароль указан неверно.");
+                return (false, "Пользователь с таким Email не найден.");
             }
 
-            if (BCrypt.Net.BCrypt.Verify(newPassword, user.Password))
+            if (string.IsNullOrWhiteSpace(user.PasswordResetCode) || user.PasswordResetCodeExpiresAt == null)
             {
-                return (false, "Новый пароль должен отличаться от текущего.");
+                return (false, "Код сброса не найден. Запросите новый код.");
+            }
+
+            if (user.PasswordResetCodeExpiresAt < DateTime.UtcNow)
+            {
+                return (false, "Срок действия кода истёк. Запросите новый код.");
+            }
+
+            if (!string.Equals(user.PasswordResetCode, code, StringComparison.Ordinal))
+            {
+                return (false, "Неверный код подтверждения.");
             }
 
             user.Password = BCrypt.Net.BCrypt.HashPassword(newPassword);
+            user.PasswordResetCode = null;
+            user.PasswordResetCodeExpiresAt = null;
+
             await context.SaveChangesAsync();
 
-            return (true, "Пароль успешно изменён.");
+            return (true, "Пароль успешно изменён. Теперь можно войти с новым паролем.");
         }
     }
 }
