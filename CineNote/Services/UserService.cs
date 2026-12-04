@@ -80,6 +80,21 @@ namespace CineNote.Services
             return (true, "Личные данные сохранены.", user);
         }
 
+        public async Task<bool> UpdateAvatarAsync(int userId, string? avatarPath)
+        {
+            using var context = await _contextFactory.CreateDbContextAsync();
+
+            var user = await context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null)
+            {
+                return false;
+            }
+
+            user.AvatarPath = avatarPath;
+            await context.SaveChangesAsync();
+            return true;
+        }
+
         public async Task<bool> SetPasswordResetCodeAsync(int userId, string code, DateTime expiresAt)
         {
             using var context = await _contextFactory.CreateDbContextAsync();

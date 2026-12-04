@@ -36,7 +36,8 @@ namespace CineNote.Services
                             Name = session.Name,
                             Email = session.Email,
                             GlobalRole = session.GlobalRole,
-                            IsEmailConfirmed = session.IsEmailConfirmed
+                            IsEmailConfirmed = session.IsEmailConfirmed,
+                            AvatarPath = session.AvatarPath
                         };
                         NotifyStateChanged();
                     }
@@ -73,7 +74,7 @@ namespace CineNote.Services
         public async Task RefreshSessionAsync(User user)
         {
             CurrentUser = user;
-            var session = new UserSession(user.Id, user.Name, user.Email, user.GlobalRole, user.IsEmailConfirmed);
+            var session = new UserSession(user.Id, user.Name, user.Email, user.GlobalRole, user.IsEmailConfirmed, user.AvatarPath);
             var sessionJson = JsonSerializer.Serialize(session);
             await _jsRuntime.InvokeVoidAsync("localStorage.setItem", "currentUser", sessionJson);
             NotifyStateChanged();
@@ -88,6 +89,6 @@ namespace CineNote.Services
 
         private void NotifyStateChanged() => OnChange?.Invoke();
 
-        private record UserSession(int Id, string Name, string Email, string GlobalRole, bool IsEmailConfirmed);
+        private record UserSession(int Id, string Name, string Email, string GlobalRole, bool IsEmailConfirmed, string? AvatarPath);
     }
 }

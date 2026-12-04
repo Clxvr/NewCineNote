@@ -42,7 +42,16 @@
                     {
                         <li class="nav-item ms-lg-2">
                             <a class="profile-avatar-link" href="/profile" title="Личный кабинет: @AuthService.CurrentUser.Name">
-                                <span class="profile-avatar profile-avatar-sm">@UserInitial</span>
+                                <span class="profile-avatar profile-avatar-sm">
+                                    @if (!string.IsNullOrEmpty(AuthService.CurrentUser.AvatarPath))
+                                    {
+                                        <img src="@AuthService.CurrentUser.AvatarPath" alt="@AuthService.CurrentUser.Name" />
+                                    }
+                                    else
+                                    {
+                                        @UserInitial
+                                    }
+                                </span>
                             </a>
                         </li>
                     }

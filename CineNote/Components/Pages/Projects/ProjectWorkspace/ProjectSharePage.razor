@@ -159,7 +159,14 @@
                             <td>
                                 <div class="d-flex align-items-center gap-3">
                                     <div class="user-avatar-circle owner-avatar shadow-sm">
-                                        <i class="bi bi-star-fill text-warning"></i>
+                                        @if (!string.IsNullOrEmpty(project.User?.AvatarPath))
+                                        {
+                                            <img src="@project.User.AvatarPath" alt="@project.User.Name" class="user-avatar-img" />
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-star-fill text-warning"></i>
+                                        }
                                     </div>
                                     <div>
                                         <div class="fw-bold text-dark">@(project.User?.Name ?? "Владелец")</div>
@@ -199,7 +206,14 @@
                                     <td>
                                         <div class="d-flex align-items-center gap-3">
                                             <div class="user-avatar-circle collaborator-avatar">
-                                                @(GetUserInitials(share.SharedWithUser?.Name))
+                                                @if (!string.IsNullOrEmpty(share.SharedWithUser?.AvatarPath))
+                                                {
+                                                    <img src="@share.SharedWithUser.AvatarPath" alt="@share.SharedWithUser.Name" class="user-avatar-img" />
+                                                }
+                                                else
+                                                {
+                                                    @(GetUserInitials(share.SharedWithUser?.Name))
+                                                }
                                             </div>
                                             <div>
                                                 <div class="fw-bold text-dark">@(share.SharedWithUser?.Name ?? "Пользователь")</div>
@@ -272,7 +286,16 @@
                     {
                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-3 rounded-3 border bg-light">
                             <div class="d-flex align-items-center gap-3">
-                                <div class="user-avatar-circle collaborator-avatar">@GetUserInitials(invitation.InvitedUser?.Name)</div>
+                                <div class="user-avatar-circle collaborator-avatar">
+                                    @if (!string.IsNullOrEmpty(invitation.InvitedUser?.AvatarPath))
+                                    {
+                                        <img src="@invitation.InvitedUser.AvatarPath" alt="@invitation.InvitedUser.Name" class="user-avatar-img" />
+                                    }
+                                    else
+                                    {
+                                        @GetUserInitials(invitation.InvitedUser?.Name)
+                                    }
+                                </div>
                                 <div>
                                     <div class="fw-bold text-dark">@(invitation.InvitedUser?.Name ?? "Пользователь")</div>
                                     <div class="text-muted small">@(invitation.InvitedUser?.Email ?? "—")</div>

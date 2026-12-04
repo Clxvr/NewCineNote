@@ -6,6 +6,7 @@
 @inject UserService UserService
 @inject ThemeService ThemeService
 @inject ProjectShareService ShareService
+@inject AvatarService AvatarService
 @inject NavigationManager Navigation
 @implements IDisposable
 
@@ -37,10 +38,42 @@
     {
         <div class="section-header">
             <div class="d-flex align-items-center gap-3">
-                <div class="profile-avatar">@Initials</div>
+                <div class="profile-avatar">
+                    @if (HasAvatar)
+                    {
+                        <img src="@currentUser.AvatarPath" alt="Аватар @currentUser.Name" />
+                    }
+                    else
+                    {
+                        @Initials
+                    }
+                </div>
                 <div>
                     <h2 class="fw-bold mb-1">@currentUser.Name</h2>
                     <p class="text-muted mb-0">@currentUser.Email</p>
+                    <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
+                        <label for="avatarFile"
+                               class="btn btn-sm btn-outline-dark rounded-pill mb-0"
+                               style="@(isUploadingAvatar ? "pointer-events: none; opacity: .6;" : "")">
+                            <i class="bi bi-camera me-1"></i>@(isUploadingAvatar ? "Загрузка..." : "Загрузить фото")
+                        </label>
+                        <InputFile id="avatarFile" OnChange="HandleAvatarSelected" accept="image/*" class="d-none" />
+                        @if (HasAvatar)
+                        {
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger rounded-pill"
+                                    @onclick="RemoveAvatar"
+                                    disabled="@isUploadingAvatar">
+                                <i class="bi bi-trash me-1"></i>Удалить фото
+                            </button>
+                        }
+                    </div>
+                    @if (!string.IsNullOrEmpty(avatarMessage))
+                    {
+                        <div class="small mt-2 @(avatarMessageIsError ? "text-danger" : "text-success")">
+                            @avatarMessage
+                        </div>
+                    }
                 </div>
             </div>
             <a href="/projects" class="btn btn-outline-dark btn-sm rounded-pill px-3">
@@ -221,10 +254,15 @@
     private bool isLoading = true;
     private bool loaded;
     private bool isSavingProfile;
+    private bool isUploadingAvatar;
     private string? profileMessage;
     private bool profileMessageIsError;
+    private string? avatarMessage;
+    private bool avatarMessageIsError;
     private string? invitationMessage;
     private bool invitationMessageIsError;
+
+    private bool HasAvatar => currentUser != null && !string.IsNullOrEmpty(currentUser.AvatarPath);
 
     private string Initials
     {
@@ -333,6 +371,89 @@
         finally
         {
             isSavingProfile = false;
+        }
+    }
+
+    private async Task HandleAvatarSelected(InputFileChangeEventArgs e)
+    {
+        if (currentUser == null)
+        {
+            return;
+        }
+
+        isUploadingAvatar = true;
+        avatarMessage = null;
+
+        try
+        {
+            var result = await AvatarService.SaveAvatarAsync(e.File, currentUser.Id);
+
+            if (!result.Success || string.IsNullOrEmpty(result.Path))
+            {
+                avatarMessage = result.Message;
+                avatarMessageIsError = true;
+                return;
+            }
+
+            string? oldAvatar = currentUser.AvatarPath;
+
+            if (!await UserService.UpdateAvatarAsync(currentUser.Id, result.Path))
+            {
+                AvatarService.DeleteAvatar(result.Path);
+                avatarMessage = "Не удалось сохранить аватар в профиле.";
+                avatarMessageIsError = true;
+                return;
+            }
+
+            currentUser.AvatarPath = result.Path;
+            await AuthService.RefreshSessionAsync(currentUser);
+            AvatarService.DeleteAvatar(oldAvatar);
+
+            avatarMessage = result.Message;
+            avatarMessageIsError = false;
+        }
+        catch (Exception ex)
+        {
+            avatarMessage = "Ошибка загрузки аватара: " + ex.Message;
+            avatarMessageIsError = true;
+        }
+        finally
+        {
+            isUploadingAvatar = false;
+        }
+    }
+
+    private async Task RemoveAvatar()
+    {
+        if (currentUser == null || string.IsNullOrEmpty(currentUser.AvatarPath))
+        {
+            return;
+        }
+
+        isUploadingAvatar = true;
+        avatarMessage = null;
+
+        try
+        {
+            string? oldAvatar = currentUser.AvatarPath;
+
+            if (!await UserService.UpdateAvatarAsync(currentUser.Id, null))
+            {
+                avatarMessage = "Не удалось удалить аватар.";
+                avatarMessageIsError = true;
+                return;
+            }
+
+            currentUser.AvatarPath = null;
+            await AuthService.RefreshSessionAsync(currentUser);
+            AvatarService.DeleteAvatar(oldAvatar);
+
+            avatarMessage = "Аватар удалён.";
+            avatarMessageIsError = false;
+        }
+        finally
+        {
+            isUploadingAvatar = false;
         }
     }
 

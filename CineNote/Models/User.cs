@@ -28,6 +28,10 @@ namespace CineNote.Models
 
         [Column("global_role")]
         public string GlobalRole { get; set; } = UserRole.Screenwriter;
+
+        [Column("avatar_path")]
+        public string? AvatarPath { get; set; }
+
         public string? VerificationCode { get; set; }
         public bool IsEmailConfirmed { get; set; } = false;
 

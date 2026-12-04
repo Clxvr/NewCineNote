@@ -27,6 +27,7 @@ builder.Services.AddScoped<BreakdownService>();
 builder.Services.AddScoped<RuntimeCalculationService>();
 builder.Services.AddScoped<ScriptExportService>();
 builder.Services.AddScoped<ThemeService>();
+builder.Services.AddScoped<AvatarService>();
 
 var app = builder.Build();
 
