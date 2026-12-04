@@ -194,6 +194,58 @@ namespace CineNote.Migrations
                     b.ToTable("movie_projects", (string)null);
                 });
 
+            modelBuilder.Entity("CineNote.Models.ProjectInvitation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AccessLevel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("access_level");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("InvitedByUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("invited_by_user_id");
+
+                    b.Property<int>("InvitedUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("invited_user_id");
+
+                    b.Property<int>("MovieProjectId")
+                        .HasColumnType("int")
+                        .HasColumnName("movie_project_id");
+
+                    b.Property<DateTime?>("RespondedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("responded_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvitedByUserId");
+
+                    b.HasIndex("InvitedUserId");
+
+                    b.HasIndex("MovieProjectId");
+
+                    b.ToTable("project_invitations", (string)null);
+                });
+
             modelBuilder.Entity("CineNote.Models.ProjectShare", b =>
                 {
                     b.Property<int>("Id")
@@ -440,6 +492,33 @@ namespace CineNote.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("CineNote.Models.ProjectInvitation", b =>
+                {
+                    b.HasOne("CineNote.Models.User", "InvitedByUser")
+                        .WithMany()
+                        .HasForeignKey("InvitedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CineNote.Models.User", "InvitedUser")
+                        .WithMany()
+                        .HasForeignKey("InvitedUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CineNote.Models.MovieProject", "MovieProject")
+                        .WithMany()
+                        .HasForeignKey("MovieProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("InvitedByUser");
+
+                    b.Navigation("InvitedUser");
+
+                    b.Navigation("MovieProject");
                 });
 
             modelBuilder.Entity("CineNote.Models.ProjectShare", b =>

@@ -5,6 +5,7 @@
 @inject AuthService AuthService
 @inject UserService UserService
 @inject ThemeService ThemeService
+@inject ProjectShareService ShareService
 @inject NavigationManager Navigation
 @implements IDisposable
 
@@ -152,18 +153,78 @@
                 </div>
             </div>
         </div>
+
+        <div class="cine-card invitation-card mt-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-envelope-paper-fill text-warning fs-4"></i>
+                    <div>
+                        <h5 class="fw-bold mb-0">Приглашения в проекты</h5>
+                        <p class="text-muted small mb-0">Проекты, куда вас пригласили соавтором</p>
+                    </div>
+                </div>
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-2">@pendingInvitations.Count</span>
+            </div>
+
+            @if (!string.IsNullOrEmpty(invitationMessage))
+            {
+                <div class="alert @(invitationMessageIsError ? "alert-danger" : "alert-success") py-2 small mb-3">
+                    @invitationMessage
+                </div>
+            }
+
+            @if (!pendingInvitations.Any())
+            {
+                <p class="text-muted small mb-0">Новых приглашений нет. Когда автор проекта пригласит вас, оно появится здесь.</p>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var invitation in pendingInvitations)
+                    {
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-3 rounded-3 border bg-light">
+                            <div>
+                                <div class="fw-bold text-dark">@(invitation.MovieProject?.Title ?? "Проект")</div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-person me-1"></i>@(invitation.InvitedByUser?.Name ?? "Автор") приглашает с правами
+                                    <span class="badge @ProjectAccessLevel.ToBadgeClass(invitation.AccessLevel) ms-1">@invitation.AccessLevel</span>
+                                </div>
+                                <div class="text-muted small mt-1">
+                                    <i class="bi bi-clock me-1"></i>@invitation.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button type="button"
+                                        class="btn btn-warning btn-sm fw-semibold text-dark"
+                                        @onclick="() => AcceptInvitation(invitation.Id)">
+                                    <i class="bi bi-check-lg me-1"></i>Принять
+                                </button>
+                                <button type="button"
+                                        class="btn btn-outline-secondary btn-sm"
+                                        @onclick="() => DeclineInvitation(invitation.Id)">
+                                    Отклонить
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
     }
 </div>
 
 @code {
     private User? currentUser;
     private ProfileFormModel profileModel = new();
+    private List<ProjectInvitation> pendingInvitations = new();
 
     private bool isLoading = true;
     private bool loaded;
     private bool isSavingProfile;
     private string? profileMessage;
     private bool profileMessageIsError;
+    private string? invitationMessage;
+    private bool invitationMessageIsError;
 
     private string Initials
     {
@@ -232,6 +293,7 @@
                 Email = user.Email,
                 Role = UserRole.Normalize(user.GlobalRole)
             };
+            pendingInvitations = await ShareService.GetPendingInvitationsForUserAsync(user.Id);
             loaded = true;
         }
 
@@ -272,6 +334,26 @@
         {
             isSavingProfile = false;
         }
+    }
+
+    private async Task AcceptInvitation(int invitationId)
+    {
+        if (currentUser == null) return;
+
+        var result = await ShareService.AcceptInvitationAsync(invitationId, currentUser.Id);
+        invitationMessage = result.Message;
+        invitationMessageIsError = !result.Success;
+        pendingInvitations = await ShareService.GetPendingInvitationsForUserAsync(currentUser.Id);
+    }
+
+    private async Task DeclineInvitation(int invitationId)
+    {
+        if (currentUser == null) return;
+
+        var result = await ShareService.DeclineInvitationAsync(invitationId, currentUser.Id);
+        invitationMessage = result.Message;
+        invitationMessageIsError = !result.Success;
+        pendingInvitations = await ShareService.GetPendingInvitationsForUserAsync(currentUser.Id);
     }
 
     private async Task ToggleTheme()

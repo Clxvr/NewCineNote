@@ -59,7 +59,7 @@
                     <i class="bi bi-person-plus me-2 text-warning"></i>Пригласить соавтора
                 </h5>
                 <p class="text-muted small mb-3">
-                    Введите Email зарегистрированного пользователя CineNote и укажите уровень доступа.
+                    Введите Email зарегистрированного пользователя CineNote. Пользователь получит приглашение и сможет принять его в разделе «Доступные мне».
                 </p>
 
                 @if (!string.IsNullOrEmpty(statusMessage))
@@ -256,6 +256,42 @@
                 </table>
             </div>
         </div>
+
+        @if (isOwner && pendingInvitations.Any())
+        {
+            <div class="cine-card mt-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h5 class="fw-bold text-dark m-0">
+                        <i class="bi bi-hourglass-split me-2 text-warning"></i>Ожидают подтверждения (@pendingInvitations.Count)
+                    </h5>
+                    <span class="text-muted small">Доступ появится только после принятия приглашения</span>
+                </div>
+
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var invitation in pendingInvitations)
+                    {
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-3 rounded-3 border bg-light">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="user-avatar-circle collaborator-avatar">@GetUserInitials(invitation.InvitedUser?.Name)</div>
+                                <div>
+                                    <div class="fw-bold text-dark">@(invitation.InvitedUser?.Name ?? "Пользователь")</div>
+                                    <div class="text-muted small">@(invitation.InvitedUser?.Email ?? "—")</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="badge @ProjectAccessLevel.ToBadgeClass(invitation.AccessLevel) rounded-pill px-3 py-1">@invitation.AccessLevel</span>
+                                <span class="text-muted small">@invitation.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                                <button type="button"
+                                        class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1"
+                                        @onclick="() => CancelInvitation(invitation)">
+                                    <i class="bi bi-x-lg me-1"></i>Отменить
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
     }
 </div>
 
@@ -265,6 +301,7 @@
 
     private MovieProject? project;
     private List<ProjectShare> shares = new();
+    private List<ProjectInvitation> pendingInvitations = new();
     private bool isLoading = true;
 
     private int currentUserId;
@@ -296,6 +333,7 @@
             if (project != null && currentUserRole != null)
             {
                 shares = await ShareService.GetProjectSharesAsync(ProjectId);
+                pendingInvitations = await ShareService.GetPendingInvitationsForProjectAsync(ProjectId);
             }
         }
 
@@ -323,6 +361,7 @@
         {
             inviteEmail = string.Empty;
             shares = await ShareService.GetProjectSharesAsync(ProjectId);
+            pendingInvitations = await ShareService.GetPendingInvitationsForProjectAsync(ProjectId);
         }
 
         isSubmitting = false;
@@ -358,6 +397,23 @@
         if (result.Success)
         {
             shares.Remove(share);
+        }
+    }
+
+    private async Task CancelInvitation(ProjectInvitation invitation)
+    {
+        string name = invitation.InvitedUser?.Name ?? "пользователя";
+        bool confirmed = await JS.InvokeAsync<bool>("confirm", $"Отменить приглашение для «{name}»?");
+        if (!confirmed) return;
+
+        var result = await ShareService.CancelInvitationAsync(invitation.Id, currentUserId);
+
+        isSuccessMessage = result.Success;
+        statusMessage = result.Message;
+
+        if (result.Success)
+        {
+            pendingInvitations.Remove(invitation);
         }
     }
 

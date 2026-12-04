@@ -68,12 +68,12 @@ namespace CineNote.Services
             return await context.MovieProjects.AnyAsync(p => p.Id == projectId && p.UserId == userId);
         }
 
-        public async Task<(bool Success, string Message, ProjectShare? Share)> InviteCollaboratorByEmailAsync(
+        public async Task<(bool Success, string Message)> InviteCollaboratorByEmailAsync(
             int projectId, int currentUserId, string email, string accessLevel)
         {
             if (string.IsNullOrWhiteSpace(email))
             {
-                return (false, "Укажите Email соавтора.", null);
+                return (false, "Укажите Email соавтора.");
             }
 
             string normalizedEmail = email.Trim().ToLower();
@@ -86,12 +86,12 @@ namespace CineNote.Services
 
             if (project == null)
             {
-                return (false, "Проект не найден.", null);
+                return (false, "Проект не найден.");
             }
 
             if (project.UserId != currentUserId)
             {
-                return (false, "Приглашать соавторов может только создатель (владелец) проекта.", null);
+                return (false, "Приглашать соавторов может только создатель (владелец) проекта.");
             }
 
             var targetUser = await context.Users
@@ -99,12 +99,12 @@ namespace CineNote.Services
 
             if (targetUser == null)
             {
-                return (false, $"Пользователь с адресом «{email}» не зарегистрирован в CineNote. Попросите его сначала создать аккаунт.", null);
+                return (false, $"Пользователь с адресом «{email}» не зарегистрирован в CineNote. Попросите его сначала создать аккаунт.");
             }
 
             if (targetUser.Id == project.UserId)
             {
-                return (false, "Вы являетесь владельцем этого проекта. Добавить самого себя в соавторы нельзя.", null);
+                return (false, "Вы являетесь владельцем этого проекта. Добавить самого себя в соавторы нельзя.");
             }
 
             var existingShare = await context.ProjectShares
@@ -112,7 +112,18 @@ namespace CineNote.Services
 
             if (existingShare != null)
             {
-                return (false, $"Пользователь «{targetUser.Name}» ({targetUser.Email}) уже добавлен в соавторы (текущая роль: {existingShare.AccessLevel}).", null);
+                return (false, $"Пользователь «{targetUser.Name}» ({targetUser.Email}) уже добавлен в соавторы (текущая роль: {existingShare.AccessLevel}).");
+            }
+
+            var existingInvitation = await context.ProjectInvitations
+                .FirstOrDefaultAsync(i =>
+                    i.MovieProjectId == projectId &&
+                    i.InvitedUserId == targetUser.Id &&
+                    i.Status == ProjectInvitationStatus.Pending);
+
+            if (existingInvitation != null)
+            {
+                return (false, $"Пользователь «{targetUser.Name}» уже приглашён в проект. Приглашение ожидает подтверждения.");
             }
 
             if (accessLevel != ProjectAccessLevel.Editor && accessLevel != ProjectAccessLevel.Viewer)
@@ -120,19 +131,162 @@ namespace CineNote.Services
                 accessLevel = ProjectAccessLevel.Viewer;
             }
 
-            var newShare = new ProjectShare
+            var invitation = new ProjectInvitation
             {
                 MovieProjectId = projectId,
-                SharedWithUserId = targetUser.Id,
-                AccessLevel = accessLevel
+                InvitedUserId = targetUser.Id,
+                InvitedByUserId = currentUserId,
+                AccessLevel = accessLevel,
+                Status = ProjectInvitationStatus.Pending,
+                CreatedAt = DateTime.UtcNow
             };
 
-            context.ProjectShares.Add(newShare);
+            context.ProjectInvitations.Add(invitation);
             await context.SaveChangesAsync();
 
-            newShare.SharedWithUser = targetUser;
+            return (true, $"Приглашение отправлено пользователю «{targetUser.Name}». Он должен подтвердить его в личном кабинете или разделе «Доступные мне».");
+        }
 
-            return (true, $"Соавтор «{targetUser.Name}» успешно добавлен с правами «{accessLevel}».", newShare);
+        public async Task<List<ProjectInvitation>> GetPendingInvitationsForUserAsync(int userId)
+        {
+            if (userId <= 0) return new List<ProjectInvitation>();
+
+            await using var context = await _contextFactory.CreateDbContextAsync();
+
+            return await context.ProjectInvitations
+                .AsNoTracking()
+                .Include(i => i.MovieProject)
+                    .ThenInclude(p => p!.User)
+                .Include(i => i.InvitedByUser)
+                .Where(i => i.InvitedUserId == userId && i.Status == ProjectInvitationStatus.Pending)
+                .OrderByDescending(i => i.CreatedAt)
+                .ToListAsync();
+        }
+
+        public async Task<List<ProjectInvitation>> GetPendingInvitationsForProjectAsync(int projectId)
+        {
+            await using var context = await _contextFactory.CreateDbContextAsync();
+
+            return await context.ProjectInvitations
+                .AsNoTracking()
+                .Include(i => i.InvitedUser)
+                .Include(i => i.InvitedByUser)
+                .Where(i => i.MovieProjectId == projectId && i.Status == ProjectInvitationStatus.Pending)
+                .OrderByDescending(i => i.CreatedAt)
+                .ToListAsync();
+        }
+
+        public async Task<(bool Success, string Message)> AcceptInvitationAsync(int invitationId, int userId)
+        {
+            if (userId <= 0) return (false, "Требуется авторизация.");
+
+            await using var context = await _contextFactory.CreateDbContextAsync();
+
+            var invitation = await context.ProjectInvitations
+                .Include(i => i.MovieProject)
+                .FirstOrDefaultAsync(i => i.Id == invitationId && i.InvitedUserId == userId);
+
+            if (invitation == null)
+            {
+                return (false, "Приглашение не найдено.");
+            }
+
+            if (invitation.Status != ProjectInvitationStatus.Pending)
+            {
+                return (false, "Это приглашение уже обработано.");
+            }
+
+            if (invitation.MovieProject == null)
+            {
+                return (false, "Проект больше не существует.");
+            }
+
+            var existingShare = await context.ProjectShares
+                .FirstOrDefaultAsync(ps =>
+                    ps.MovieProjectId == invitation.MovieProjectId &&
+                    ps.SharedWithUserId == userId);
+
+            if (existingShare != null)
+            {
+                invitation.Status = ProjectInvitationStatus.Accepted;
+                invitation.RespondedAt = DateTime.UtcNow;
+                await context.SaveChangesAsync();
+
+                return (true, $"Вы уже являетесь участником проекта «{invitation.MovieProject.Title}».");
+            }
+
+            context.ProjectShares.Add(new ProjectShare
+            {
+                MovieProjectId = invitation.MovieProjectId,
+                SharedWithUserId = userId,
+                AccessLevel = invitation.AccessLevel
+            });
+
+            invitation.Status = ProjectInvitationStatus.Accepted;
+            invitation.RespondedAt = DateTime.UtcNow;
+
+            await context.SaveChangesAsync();
+
+            return (true, $"Вы приняли приглашение и присоединились к проекту «{invitation.MovieProject.Title}» с правами «{invitation.AccessLevel}».");
+        }
+
+        public async Task<(bool Success, string Message)> DeclineInvitationAsync(int invitationId, int userId)
+        {
+            if (userId <= 0) return (false, "Требуется авторизация.");
+
+            await using var context = await _contextFactory.CreateDbContextAsync();
+
+            var invitation = await context.ProjectInvitations
+                .FirstOrDefaultAsync(i => i.Id == invitationId && i.InvitedUserId == userId);
+
+            if (invitation == null)
+            {
+                return (false, "Приглашение не найдено.");
+            }
+
+            if (invitation.Status != ProjectInvitationStatus.Pending)
+            {
+                return (false, "Это приглашение уже обработано.");
+            }
+
+            invitation.Status = ProjectInvitationStatus.Declined;
+            invitation.RespondedAt = DateTime.UtcNow;
+
+            await context.SaveChangesAsync();
+
+            return (true, "Приглашение отклонено.");
+        }
+
+        public async Task<(bool Success, string Message)> CancelInvitationAsync(int invitationId, int ownerId)
+        {
+            await using var context = await _contextFactory.CreateDbContextAsync();
+
+            var invitation = await context.ProjectInvitations
+                .Include(i => i.MovieProject)
+                .Include(i => i.InvitedUser)
+                .FirstOrDefaultAsync(i => i.Id == invitationId);
+
+            if (invitation == null || invitation.MovieProject == null)
+            {
+                return (false, "Приглашение не найдено.");
+            }
+
+            if (invitation.MovieProject.UserId != ownerId)
+            {
+                return (false, "Отменять приглашения может только владелец проекта.");
+            }
+
+            if (invitation.Status != ProjectInvitationStatus.Pending)
+            {
+                return (false, "Это приглашение уже обработано.");
+            }
+
+            invitation.Status = ProjectInvitationStatus.Cancelled;
+            invitation.RespondedAt = DateTime.UtcNow;
+
+            await context.SaveChangesAsync();
+
+            return (true, $"Приглашение для «{invitation.InvitedUser?.Name ?? "пользователя"}» отменено.");
         }
 
         public async Task<(bool Success, string Message)> UpdateShareAccessLevelAsync(
