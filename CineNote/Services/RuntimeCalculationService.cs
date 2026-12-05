@@ -7,7 +7,7 @@ namespace CineNote.Services
     public class RuntimeCalculationService
     {
         private const double WordsPerMinute = 150.0;
-        private const double BaseSceneMinutes = 0.5;
+        private const double WordsPerPage = 250.0;
 
         public ProjectRuntimeSummary CalculateProjectRuntime(IEnumerable<Scene> scenes)
         {
@@ -20,9 +20,7 @@ namespace CineNote.Services
             {
                 string plain = StripHtml(scene.ActionDescription);
                 int words = CountWords(plain);
-                double minutes = words == 0
-                    ? BaseSceneMinutes
-                    : Math.Round(BaseSceneMinutes + (words / WordsPerMinute), 1);
+                double minutes = words / WordsPerMinute;
 
                 return new SceneRuntimeItem
                 {
@@ -33,7 +31,7 @@ namespace CineNote.Services
                 };
             }).ToList();
 
-            double totalMinutes = Math.Round(items.Sum(i => i.EstimatedMinutes), 1);
+            double totalMinutes = Math.Round(items.Sum(i => i.EstimatedMinutes), 2);
             int totalScenes = items.Count;
             int readyScenes = items.Count(i => i.Scene.Status == SceneStatus.Ready);
             int readinessPercent = totalScenes > 0
@@ -47,16 +45,25 @@ namespace CineNote.Services
                 ReadinessPercent = readinessPercent,
                 TotalWords = items.Sum(i => i.WordCount),
                 TotalMinutes = totalMinutes,
-                EstimatedPages = totalMinutes,
-                Act1Minutes = Math.Round(items.Where(i => i.Scene.Act == MovieAct.Act1).Sum(i => i.EstimatedMinutes), 1),
-                Act2Minutes = Math.Round(items.Where(i => i.Scene.Act == MovieAct.Act2).Sum(i => i.EstimatedMinutes), 1),
-                Act3Minutes = Math.Round(items.Where(i => i.Scene.Act == MovieAct.Act3).Sum(i => i.EstimatedMinutes), 1),
+                EstimatedPages = EstimatePages(items.Sum(i => i.WordCount)),
+                Act1Minutes = Math.Round(items.Where(i => i.Scene.Act == MovieAct.Act1).Sum(i => i.EstimatedMinutes), 2),
+                Act2Minutes = Math.Round(items.Where(i => i.Scene.Act == MovieAct.Act2).Sum(i => i.EstimatedMinutes), 2),
+                Act3Minutes = Math.Round(items.Where(i => i.Scene.Act == MovieAct.Act3).Sum(i => i.EstimatedMinutes), 2),
                 SceneItems = items
             };
         }
 
         public static string FormatMinutes(double minutes)
         {
+            if (minutes <= 0)
+                return "0 мин";
+
+            if (minutes < 1)
+            {
+                int seconds = (int)Math.Round(minutes * 60);
+                return seconds < 1 ? "0 мин" : $"{seconds} сек";
+            }
+
             int rounded = (int)Math.Round(minutes);
             if (rounded < 60)
                 return $"{minutes:0.#} мин";
@@ -64,6 +71,27 @@ namespace CineNote.Services
             int hours = rounded / 60;
             int rem = rounded % 60;
             return $"{hours} ч {rem} мин";
+        }
+
+        public static string FormatSceneDuration(double minutes)
+        {
+            if (minutes <= 0)
+                return "0 сек";
+
+            double seconds = minutes * 60;
+            if (seconds < 60)
+                return $"{Math.Max(1, (int)Math.Round(seconds))} сек";
+
+            return $"{minutes:0.#} мин";
+        }
+
+        private static int EstimatePages(int words)
+        {
+            if (words <= 0)
+                return 0;
+
+            // Страница А4 ≈ 250 слов: начатая страница считается целой
+            return (int)Math.Ceiling(words / WordsPerPage);
         }
 
         private static string StripHtml(string? html)
@@ -92,7 +120,7 @@ namespace CineNote.Services
         public int ReadinessPercent { get; set; }
         public int TotalWords { get; set; }
         public double TotalMinutes { get; set; }
-        public double EstimatedPages { get; set; }
+        public int EstimatedPages { get; set; }
         public double Act1Minutes { get; set; }
         public double Act2Minutes { get; set; }
         public double Act3Minutes { get; set; }

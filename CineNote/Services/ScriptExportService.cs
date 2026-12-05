@@ -70,7 +70,7 @@ namespace CineNote.Services
                             col.Item().PaddingTop(6).Text($"Редакция: {DateTime.Now:dd.MM.yyyy}").FontSize(11);
                             if (runtime != null)
                             {
-                                col.Item().Text($"Хронометраж: ~{RuntimeCalculationService.FormatMinutes(runtime.TotalMinutes)} (~{runtime.EstimatedPages:0.#} стр.)").FontSize(11);
+                                col.Item().Text($"Хронометраж: ~{RuntimeCalculationService.FormatMinutes(runtime.TotalMinutes)} (~{runtime.EstimatedPages} стр.)").FontSize(11);
                             }
                             col.Item().Text("Подготовлено в системе CineNote").FontSize(11);
                         });
@@ -197,7 +197,7 @@ namespace CineNote.Services
                 sb.Append($"<div>Редакция: {DateTime.Now:dd.MM.yyyy}</div>");
                 if (runtime != null)
                 {
-                    sb.Append($"<div>Хронометраж: ~{WebUtility.HtmlEncode(RuntimeCalculationService.FormatMinutes(runtime.TotalMinutes))} (~{runtime.EstimatedPages:0.#} стр.)</div>");
+                    sb.Append($"<div>Хронометраж: ~{WebUtility.HtmlEncode(RuntimeCalculationService.FormatMinutes(runtime.TotalMinutes))} (~{runtime.EstimatedPages} стр.)</div>");
                 }
                 sb.Append("<div>Подготовлено в системе CineNote</div>");
                 sb.Append("</div></div>");

@@ -65,7 +65,7 @@ else
         <div class="col-6 col-md-3">
             <div class="cine-card p-3 h-100">
                 <div class="text-muted small mb-1"><i class="bi bi-file-earmark-text text-warning me-1"></i>Объем (метраж)</div>
-                <div class="fs-4 fw-bold text-dark">~@summary.EstimatedPages.ToString("0.#") стр.</div>
+                <div class="fs-4 fw-bold text-dark">~@summary.EstimatedPages стр.</div>
                 <div class="text-muted small">@summary.TotalWords слов</div>
             </div>
         </div>
@@ -162,7 +162,7 @@ else
                                 <td class="small text-muted">@item.WordCount</td>
                                 <td class="text-nowrap">
                                     <span class="badge bg-light text-dark border rounded-pill px-2 py-1">
-                                        ~@item.EstimatedMinutes.ToString("0.#") мин
+                                        ~@RuntimeCalculationService.FormatSceneDuration(item.EstimatedMinutes)
                                     </span>
                                 </td>
                                 <td class="pe-4 text-nowrap">
@@ -197,7 +197,7 @@ else
                     </div>
                     <div class="a4-title-footer">
                         <div>Редакция: @DateTime.Now.ToString("dd.MM.yyyy")</div>
-                        <div>Хронометраж: ~@RuntimeCalculationService.FormatMinutes(summary.TotalMinutes) (~@summary.EstimatedPages.ToString("0.#") стр.)</div>
+                        <div>Хронометраж: ~@RuntimeCalculationService.FormatMinutes(summary.TotalMinutes) (~@summary.EstimatedPages стр.)</div>
                         <div>Подготовлено в системе CineNote</div>
                     </div>
                 </div>
