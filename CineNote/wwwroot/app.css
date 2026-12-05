@@ -607,6 +607,13 @@ html[data-theme="dark"] .vr {
 }
 
 /* Формы */
+
+/* Скрываем встроенный «глазик» браузера, чтобы он не дублировал кнопку показа пароля */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
+
 html[data-theme="dark"] .form-control,
 html[data-theme="dark"] .form-select,
 html[data-theme="dark"] .input-group-text,

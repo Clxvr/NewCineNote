@@ -22,10 +22,12 @@
 
             <div class="mb-3">
                 <label class="form-label fw-semibold">Пароль:</label>
-                <div class="input-group">
+                <div class="input-group password-group">
                     <InputText type="@passwordInputType" class="form-control" @bind-Value="loginModel.Password" placeholder="........" />
-                    <button class="btn btn-outline-secondary" type="button" @onclick="TogglePasswordVisibility" title="@(showPassword ? "Скрыть пароль" : "Показать пароль")">
-                        <i class="bi @(showPassword ? "bi-eye-slash" : "bi-eye")"></i>
+                    <button class="password-toggle-btn" type="button" @onclick="TogglePasswordVisibility"
+                            title="@(showPassword ? "Скрыть пароль" : "Показать пароль")"
+                            aria-label="@(showPassword ? "Скрыть пароль" : "Показать пароль")">
+                        <i class="bi @(showPassword ? "bi-eye-slash" : "bi-eye") fs-5"></i>
                     </button>
                 </div>
                 <div class="text-danger small mt-1">
