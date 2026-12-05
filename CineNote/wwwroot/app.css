@@ -608,6 +608,31 @@ html[data-theme="dark"] .vr {
 
 /* Формы */
 
+/* Статусы сцен: Bootstrap .badge по умолчанию белый, из-за чего текст пропадал на светлом фоне */
+.badge-status-draft {
+    background-color: #F1F5F9 !important;
+    color: #0F172A !important;
+    border: 1px solid #CBD5E1 !important;
+    font-size: 0.76rem !important;
+    font-weight: 600;
+}
+
+.badge-status-inprogress {
+    background-color: #EFF6FF !important;
+    color: #1E3A8A !important;
+    border: 1px solid #BFDBFE !important;
+    font-size: 0.76rem !important;
+    font-weight: 600;
+}
+
+.badge-status-ready {
+    background-color: #ECFDF5 !important;
+    color: #065F46 !important;
+    border: 1px solid #A7F3D0 !important;
+    font-size: 0.76rem !important;
+    font-weight: 600;
+}
+
 /* Скрываем встроенный «глазик» браузера, чтобы он не дублировал кнопку показа пароля */
 input[type="password"]::-ms-reveal,
 input[type="password"]::-ms-clear {
