@@ -1,0 +1,64 @@
+/* Оболочка панели администратора: своя шапка без пользовательских разделов */
+
+.admin-topbar {
+    border-bottom: 3px solid var(--primary-amber, #f59e0b);
+}
+
+.admin-topbar-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 50rem;
+    color: #92400e;
+    background-color: rgba(245, 158, 11, 0.18);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    white-space: nowrap;
+}
+
+.admin-user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.2rem 0.75rem 0.2rem 0.2rem;
+    border-radius: 50rem;
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.15s ease;
+}
+
+.admin-user-chip:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+    color: inherit;
+}
+
+.admin-user-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html[data-theme="dark"] .admin-topbar-tag {
+    color: #fcd34d;
+    background-color: rgba(245, 158, 11, 0.22);
+    border-color: rgba(245, 158, 11, 0.55);
+}
+
+html[data-theme="dark"] .admin-user-chip {
+    color: #e5e7eb;
+}
+
+html[data-theme="dark"] .admin-user-chip:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+@media (max-width: 575.98px) {
+    .admin-user-name {
+        display: none;
+    }
+}

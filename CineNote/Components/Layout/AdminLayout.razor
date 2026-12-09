@@ -1,0 +1,95 @@
+@inherits LayoutComponentBase
+@using CineNote.Services
+@inject AuthService AuthService
+@inject ThemeService ThemeService
+@implements IDisposable
+
+<div class="page-wrapper d-flex flex-column min-vh-100">
+
+    <header class="navbar top-navbar admin-topbar px-4 shadow-sm">
+        <div class="container-fluid flex-wrap gap-2">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2 fs-4" href="/admin">
+                <img src="/images/icons/logo.png" alt="CineNote" width="44" height="44" style="object-fit: contain; border-radius: 10px;" />
+                <span>CineNote</span>
+                <span class="admin-topbar-tag">Администрирование</span>
+            </a>
+
+            <ul class="navbar-nav flex-row align-items-center gap-1 ms-auto">
+                <li class="nav-item">
+                    <NavLink class="nav-link fw-semibold" href="/admin" Match="NavLinkMatch.All">
+                        <i class="bi bi-speedometer2 me-2"></i> Панель
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-semibold" href="/">
+                        <i class="bi bi-box-arrow-up-right me-2"></i> На сайт
+                    </a>
+                </li>
+
+                @if (AuthService.IsLoggedIn && AuthService.CurrentUser != null)
+                {
+                    <li class="nav-item ms-lg-2">
+                        <a class="admin-user-chip" href="/profile" title="Личный кабинет: @AuthService.CurrentUser.Name">
+                            <span class="profile-avatar profile-avatar-sm">
+                                @if (!string.IsNullOrEmpty(AuthService.CurrentUser.AvatarPath))
+                                {
+                                    <img src="@AuthService.CurrentUser.AvatarPath" alt="@AuthService.CurrentUser.Name" />
+                                }
+                                else
+                                {
+                                    @UserInitial
+                                }
+                            </span>
+                            <span class="admin-user-name">@AuthService.CurrentUser.Name</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </header>
+
+    <main class="main-content py-4 flex-grow-1">
+        @Body
+    </main>
+
+    <footer class="app-footer text-center py-3 border-top mt-auto">
+        <div class="container text-muted small">
+            <span>CineNote &copy; 2026 &bull; Панель администратора</span>
+            <span class="mx-2">|</span>
+            <span class="fw-medium text-dark">Разработчик: Максим Мурашко</span>
+        </div>
+    </footer>
+</div>
+
+@code {
+    private string UserInitial
+    {
+        get
+        {
+            var name = AuthService.CurrentUser?.Name;
+            return string.IsNullOrWhiteSpace(name)
+                ? "?"
+                : char.ToUpperInvariant(name.Trim()[0]).ToString();
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        AuthService.OnChange += StateHasChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await AuthService.InitializeAsync();
+            await ThemeService.InitializeAsync();
+            StateHasChanged();
+        }
+    }
+
+    public void Dispose()
+    {
+        AuthService.OnChange -= StateHasChanged;
+    }
+}

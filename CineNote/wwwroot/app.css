@@ -956,6 +956,40 @@ html[data-theme="dark"] .share-header-icon {
     background-color: #F8F9FA;
 }
 
+/* Шапка оболочки /admin: только админ-разделы */
+.admin-topbar .nav-link {
+    color: #111827;
+    font-weight: 600;
+    padding: 0.4rem 0.9rem;
+    border-radius: 50rem;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-topbar .nav-link:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+    color: #111827;
+}
+
+.admin-topbar .nav-link.active {
+    background-color: var(--primary-amber, #f59e0b);
+    color: #111827;
+}
+
+html[data-theme="dark"] .admin-topbar .nav-link {
+    color: #D1D5DB;
+}
+
+html[data-theme="dark"] .admin-topbar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+}
+
+html[data-theme="dark"] .admin-topbar .nav-link.active {
+    background-color: var(--primary-amber);
+    color: #111827;
+}
+
 html[data-theme="dark"] .role-admin-readonly {
     background-color: var(--cn-surface-2);
     border-color: var(--cn-border);

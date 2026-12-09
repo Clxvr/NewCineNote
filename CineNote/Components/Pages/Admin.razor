@@ -1,4 +1,6 @@
 @page "/admin"
+@layout AdminLayout
+@using CineNote.Components.Layout
 @using CineNote.Models
 @using CineNote.Services
 @inject AuthService AuthService
@@ -40,9 +42,9 @@
                 <h2 class="fw-bold mb-1"><i class="bi bi-shield-lock-fill text-warning me-1"></i>Панель администратора</h2>
                 <p class="text-muted mb-0">Управление учётными записями и обращениями обратной связи</p>
             </div>
-            <a href="/projects" class="btn btn-outline-dark btn-sm rounded-pill px-3">
-                <i class="bi bi-arrow-left me-1"></i>К проектам
-            </a>
+            <button type="button" class="btn btn-outline-dark btn-sm rounded-pill px-3" @onclick="RefreshAsync">
+                <i class="bi bi-arrow-clockwise me-1"></i>Обновить
+            </button>
         </div>
 
         @if (!string.IsNullOrEmpty(message))
@@ -497,6 +499,28 @@
     private void ShowOpenFeedbacks() => feedbackFilter = "open";
     private void ShowResolvedFeedbacks() => feedbackFilter = "resolved";
     private void ShowAllFeedbacks() => feedbackFilter = "all";
+
+    private async Task RefreshAsync()
+    {
+        if (AuthService.CurrentUser == null || !AuthService.IsAdmin)
+        {
+            return;
+        }
+
+        message = null;
+
+        var loadedUsers = await UserService.GetAllUsersAsync(AuthService.CurrentUser.Id);
+        var loadedFeedbacks = await FeedbackService.GetAllFeedbacksAsync(AuthService.CurrentUser.Id);
+
+        if (loadedUsers == null || loadedFeedbacks == null)
+        {
+            accessDenied = true;
+            return;
+        }
+
+        users = loadedUsers;
+        feedbacks = loadedFeedbacks;
+    }
 
     private static string Initial(string? name)
     {
