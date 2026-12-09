@@ -39,6 +39,84 @@ namespace CineNote.Services
             return await context.Users.FirstOrDefaultAsync(u => u.Id == userId);
         }
 
+        /// <summary>
+        /// Возвращает список пользователей для панели администратора.
+        /// null означает, что запрашивающий не является администратором.
+        /// </summary>
+        public async Task<List<User>?> GetAllUsersAsync(int actorId)
+        {
+            using var context = await _contextFactory.CreateDbContextAsync();
+
+            var actor = await context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Id == actorId);
+
+            if (actor == null || !UserRole.IsAdmin(actor.GlobalRole))
+            {
+                return null;
+            }
+
+            return await context.Users
+                .AsNoTracking()
+                .OrderBy(u => u.Name)
+                .ThenBy(u => u.Email)
+                .ToListAsync();
+        }
+
+        /// <summary>Меняет профессиональную роль или назначает/снимает администратора.</summary>
+        public async Task<(bool Success, string Message)> SetUserRoleAsync(
+            int actorId, int targetId, string role)
+        {
+            string requestedRole = (role ?? string.Empty).Trim();
+            string normalizedRole = UserRole.Normalize(requestedRole);
+
+            bool requestedAdmin = UserRole.IsAdmin(requestedRole);
+            bool knownRole = requestedAdmin || UserRole.All.Any(r =>
+                string.Equals(r, requestedRole, StringComparison.OrdinalIgnoreCase));
+
+            if (!knownRole)
+            {
+                return (false, "Неизвестная роль пользователя.");
+            }
+
+            using var context = await _contextFactory.CreateDbContextAsync();
+
+            var actor = await context.Users.FirstOrDefaultAsync(u => u.Id == actorId);
+            if (actor == null || !UserRole.IsAdmin(actor.GlobalRole))
+            {
+                return (false, "Недостаточно прав для управления пользователями.");
+            }
+
+            var target = await context.Users.FirstOrDefaultAsync(u => u.Id == targetId);
+            if (target == null)
+            {
+                return (false, "Пользователь не найден.");
+            }
+
+            if (target.Id == actorId && !UserRole.IsAdmin(normalizedRole))
+            {
+                return (false, "Нельзя снять права администратора с самого себя.");
+            }
+
+            if (UserRole.IsAdmin(target.GlobalRole) && !UserRole.IsAdmin(normalizedRole))
+            {
+                int adminCount = await context.Users
+                    .CountAsync(u => u.GlobalRole == UserRole.Admin);
+
+                if (adminCount <= 1)
+                {
+                    return (false, "Нельзя снять права с последнего администратора.");
+                }
+            }
+
+            target.GlobalRole = normalizedRole;
+            await context.SaveChangesAsync();
+
+            return (true, UserRole.IsAdmin(normalizedRole)
+                ? "Пользователь назначен администратором."
+                : "Роль пользователя обновлена.");
+        }
+
         public async Task<(bool Success, string Message, User? User)> UpdateProfileAsync(
             int userId, string name, string email, string role)
         {
@@ -63,6 +141,18 @@ namespace CineNote.Services
                 return (false, "Пользователь не найден.", null);
             }
 
+            string normalizedRole = UserRole.Normalize(role);
+
+            if (UserRole.IsAdmin(normalizedRole) && !UserRole.IsAdmin(user.GlobalRole))
+            {
+                return (false, "Недостаточно прав для назначения роли администратора.", null);
+            }
+
+            if (UserRole.IsAdmin(user.GlobalRole) && !UserRole.IsAdmin(normalizedRole))
+            {
+                return (false, "Роль администратора изменяется в панели управления.", null);
+            }
+
             bool emailTaken = await context.Users
                 .AnyAsync(u => u.Id != userId && u.Email.ToLower() == email);
 
@@ -73,7 +163,7 @@ namespace CineNote.Services
 
             user.Name = name;
             user.Email = email;
-            user.GlobalRole = UserRole.Normalize(role);
+            user.GlobalRole = normalizedRole;
 
             await context.SaveChangesAsync();
 

@@ -11,6 +11,8 @@ namespace CineNote.Services
 
         public User? CurrentUser { get; private set; }
         public bool IsLoggedIn => CurrentUser != null;
+        public bool IsAdmin => UserRole.IsAdmin(CurrentUser?.GlobalRole);
+        public bool IsInitialized { get; private set; }
 
         public event Action? OnChange;
 
@@ -39,7 +41,6 @@ namespace CineNote.Services
                             IsEmailConfirmed = session.IsEmailConfirmed,
                             AvatarPath = session.AvatarPath
                         };
-                        NotifyStateChanged();
                     }
                 }
             }
@@ -47,6 +48,12 @@ namespace CineNote.Services
             {
                 CurrentUser = null;
             }
+            finally
+            {
+                IsInitialized = true;
+            }
+
+            NotifyStateChanged();
         }
 
         public async Task<bool> LoginAsync(string email, string password)

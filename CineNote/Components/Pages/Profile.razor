@@ -117,13 +117,25 @@
 
                         <div class="mb-4">
                             <label class="form-label fw-semibold">Роль</label>
-                            <InputSelect class="form-select" @bind-Value="profileModel.Role">
-                                @foreach (var role in UserRole.All)
-                                {
-                                    <option value="@role">@role</option>
-                                }
-                            </InputSelect>
-                            <div class="form-text">Сценарист, режиссёр, актёр или любитель — выберите то, что ближе.</div>
+                            @if (UserRole.IsAdmin(currentUser.GlobalRole))
+                            {
+                                <div class="form-control d-flex align-items-center gap-2 flex-wrap role-admin-readonly">
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="bi bi-shield-lock-fill me-1"></i>Администратор
+                                    </span>
+                                    <span class="text-muted small">Права администратора меняются в панели управления.</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <InputSelect class="form-select" @bind-Value="profileModel.Role">
+                                    @foreach (var role in UserRole.All)
+                                    {
+                                        <option value="@role">@role</option>
+                                    }
+                                </InputSelect>
+                                <div class="form-text">Сценарист, режиссёр, актёр или любитель — выберите то, что ближе.</div>
+                            }
                         </div>
 
                         <button type="submit"

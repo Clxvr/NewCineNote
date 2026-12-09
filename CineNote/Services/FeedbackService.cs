@@ -67,12 +67,55 @@ namespace CineNote.Services
             return true;
         }
 
-        public async Task<List<ContactFeedback>> GetAllFeedbacksAsync()
+        /// <summary>
+        /// Возвращает все обращения для панели администратора.
+        /// null означает, что запрашивающий не является администратором.
+        /// </summary>
+        public async Task<List<ContactFeedback>?> GetAllFeedbacksAsync(int actorId)
         {
             using var context = await _contextFactory.CreateDbContextAsync();
+
+            var actor = await context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Id == actorId);
+
+            if (actor == null || !UserRole.IsAdmin(actor.GlobalRole))
+            {
+                return null;
+            }
+
             return await context.ContactFeedbacks
+                .AsNoTracking()
                 .OrderByDescending(f => f.CreatedAt)
                 .ToListAsync();
+        }
+
+        /// <summary>Отмечает обращение как обработанное или возвращает его в работу.</summary>
+        public async Task<(bool Success, string Message)> SetResolvedAsync(
+            int actorId, int feedbackId, bool isResolved)
+        {
+            using var context = await _contextFactory.CreateDbContextAsync();
+
+            var actor = await context.Users.FirstOrDefaultAsync(u => u.Id == actorId);
+            if (actor == null || !UserRole.IsAdmin(actor.GlobalRole))
+            {
+                return (false, "Недостаточно прав для обработки обращений.");
+            }
+
+            var feedback = await context.ContactFeedbacks
+                .FirstOrDefaultAsync(f => f.Id == feedbackId);
+
+            if (feedback == null)
+            {
+                return (false, "Обращение не найдено.");
+            }
+
+            feedback.IsResolved = isResolved;
+            await context.SaveChangesAsync();
+
+            return (true, isResolved
+                ? "Обращение отмечено как обработанное."
+                : "Обращение возвращено в работу.");
         }
     }
 }

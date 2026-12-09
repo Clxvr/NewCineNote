@@ -1,0 +1,512 @@
+@page "/admin"
+@using CineNote.Models
+@using CineNote.Services
+@inject AuthService AuthService
+@inject UserService UserService
+@inject FeedbackService FeedbackService
+@implements IDisposable
+
+<PageTitle>Администрирование — CineNote</PageTitle>
+
+<div class="container mt-4 admin-container">
+
+    @if (isLoading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-warning" role="status"></div>
+            <p class="text-muted mt-2">Загрузка панели администратора...</p>
+        </div>
+    }
+    else if (!AuthService.IsLoggedIn || AuthService.CurrentUser == null)
+    {
+        <div class="alert alert-warning shadow-sm p-4 rounded-4">
+            <h4 class="fw-bold mb-2">Требуется авторизация</h4>
+            <p class="mb-3">Панель администратора доступна только после входа в аккаунт CineNote.</p>
+            <a href="/login" class="btn btn-dark">Войти в аккаунт</a>
+        </div>
+    }
+    else if (accessDenied || !AuthService.IsAdmin)
+    {
+        <div class="alert alert-danger shadow-sm p-4 rounded-4">
+            <h4 class="fw-bold mb-2"><i class="bi bi-shield-x me-1"></i>Доступ запрещён</h4>
+            <p class="mb-3">Этот раздел доступен только администраторам платформы. Если вы считаете, что это ошибка, обратитесь к владельцу проекта.</p>
+            <a href="/" class="btn btn-dark">На главную</a>
+        </div>
+    }
+    else
+    {
+        <div class="section-header">
+            <div>
+                <h2 class="fw-bold mb-1"><i class="bi bi-shield-lock-fill text-warning me-1"></i>Панель администратора</h2>
+                <p class="text-muted mb-0">Управление учётными записями и обращениями обратной связи</p>
+            </div>
+            <a href="/projects" class="btn btn-outline-dark btn-sm rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i>К проектам
+            </a>
+        </div>
+
+        @if (!string.IsNullOrEmpty(message))
+        {
+            <div class="alert @(messageIsError ? "alert-danger" : "alert-success") py-2 small mb-3">
+                @message
+            </div>
+        }
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="cine-card admin-stat-card h-100">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <div>
+                            <div class="admin-stat-value">@users.Count</div>
+                            <div class="text-muted small">Пользователей</div>
+                        </div>
+                        <i class="bi bi-people-fill admin-stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="cine-card admin-stat-card h-100">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <div>
+                            <div class="admin-stat-value">@AdminCount</div>
+                            <div class="text-muted small">Администраторов</div>
+                        </div>
+                        <i class="bi bi-shield-lock-fill admin-stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="cine-card admin-stat-card h-100">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <div>
+                            <div class="admin-stat-value">@UnconfirmedCount</div>
+                            <div class="text-muted small">Без подтверждения</div>
+                        </div>
+                        <i class="bi bi-envelope-exclamation admin-stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="cine-card admin-stat-card h-100">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <div>
+                            <div class="admin-stat-value">@OpenFeedbackCount</div>
+                            <div class="text-muted small">Обращений в работе</div>
+                        </div>
+                        <i class="bi bi-chat-left-text admin-stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <ul class="nav nav-pills admin-tabs mb-3">
+            <li class="nav-item">
+                <button type="button" class="nav-link @(activeTab == "users" ? "active" : "")" @onclick="ShowUsersTab">
+                    <i class="bi bi-people me-1"></i>Пользователи
+                    <span class="badge bg-secondary ms-1">@users.Count</span>
+                </button>
+            </li>
+            <li class="nav-item">
+                <button type="button" class="nav-link @(activeTab == "feedbacks" ? "active" : "")" @onclick="ShowFeedbacksTab">
+                    <i class="bi bi-chat-left-text me-1"></i>Обращения
+                    @if (OpenFeedbackCount > 0)
+                    {
+                        <span class="badge bg-warning text-dark ms-1">@OpenFeedbackCount</span>
+                    }
+                </button>
+            </li>
+        </ul>
+
+        @if (activeTab == "users")
+        {
+            <div class="cine-card">
+                <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-1">Зарегистрированные пользователи</h5>
+                        <p class="text-muted small mb-0">Смена профессиональной роли и назначение администраторов</p>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <div class="input-group input-group-sm admin-search">
+                            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                            <input class="form-control" placeholder="Имя или Email" @bind="userSearch" @bind:event="oninput" />
+                        </div>
+                        <select class="form-select form-select-sm admin-filter" @bind="userFilter">
+                            <option value="all">Все пользователи</option>
+                            <option value="admins">Только администраторы</option>
+                            <option value="unconfirmed">Без подтверждения</option>
+                        </select>
+                    </div>
+                </div>
+
+                @if (!FilteredUsers.Any())
+                {
+                    <div class="empty-state-card">
+                        <i class="bi bi-person-x fs-2 text-muted"></i>
+                        <p class="mb-0 mt-2">Пользователи не найдены. Измените запрос или фильтр.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Пользователь</th>
+                                    <th>Email</th>
+                                    <th>Роль</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var user in FilteredUsers)
+                                {
+                                    <tr @key="user.Id">
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="profile-avatar profile-avatar-sm">
+                                                    @Initial(user.Name)
+                                                    @if (!string.IsNullOrEmpty(user.AvatarPath))
+                                                    {
+                                                        <img src="@user.AvatarPath" alt="@user.Name" onerror="this.style.display='none'" />
+                                                    }
+                                                </span>
+                                                <div>
+                                                    <div class="fw-semibold">
+                                                        @user.Name
+                                                        @if (user.Id == AuthService.CurrentUser?.Id)
+                                                        {
+                                                            <span class="badge bg-secondary ms-1">Вы</span>
+                                                        }
+                                                    </div>
+                                                    <div class="text-muted small">ID @user.Id</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="small">@user.Email</td>
+                                        <td>
+                                            @if (user.Id == AuthService.CurrentUser?.Id)
+                                            {
+                                                <span class="badge @(UserRole.IsAdmin(user.GlobalRole) ? "bg-warning text-dark" : "bg-light text-dark")">
+                                                    @user.GlobalRole
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <select class="form-select form-select-sm admin-role-select"
+                                                        value="@user.GlobalRole"
+                                                        @key="@($"{user.Id}-{user.GlobalRole}-{reloadToken}")"
+                                                        @onchange="e => ChangeRoleAsync(user, e.Value?.ToString())"
+                                                        disabled="@(busyUserId == user.Id)">
+                                                    @foreach (var role in UserRole.All)
+                                                    {
+                                                        <option value="@role">@role</option>
+                                                    }
+                                                    <option value="@UserRole.Admin">Администратор</option>
+                                                </select>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (user.IsEmailConfirmed)
+                                            {
+                                                <span class="badge bg-success">Подтверждён</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">Не подтверждён</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="cine-card">
+                <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-1">Обращения обратной связи</h5>
+                        <p class="text-muted small mb-0">Сообщения, отправленные через форму обратной связи</p>
+                    </div>
+                    <div class="pill-tab-group">
+                        <button type="button" class="btn btn-sm @(feedbackFilter == "open" ? "btn-dark" : "btn-light")" @onclick="ShowOpenFeedbacks">
+                            В работе
+                        </button>
+                        <button type="button" class="btn btn-sm @(feedbackFilter == "resolved" ? "btn-dark" : "btn-light")" @onclick="ShowResolvedFeedbacks">
+                            Обработанные
+                        </button>
+                        <button type="button" class="btn btn-sm @(feedbackFilter == "all" ? "btn-dark" : "btn-light")" @onclick="ShowAllFeedbacks">
+                            Все
+                        </button>
+                    </div>
+                </div>
+
+                @if (!FilteredFeedbacks.Any())
+                {
+                    <div class="empty-state-card">
+                        <i class="bi bi-chat-square-text fs-2 text-muted"></i>
+                        <p class="mb-0 mt-2">В этом списке обращений нет.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Дата</th>
+                                    <th>Отправитель</th>
+                                    <th>Тема и сообщение</th>
+                                    <th>Статус</th>
+                                    <th class="text-end">Действие</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var feedback in FilteredFeedbacks)
+                                {
+                                    <tr @key="feedback.Id">
+                                        <td class="text-muted small">@feedback.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                                        <td>
+                                            <div class="fw-semibold">@feedback.Name</div>
+                                            <div class="text-muted small">@feedback.Email</div>
+                                        </td>
+                                        <td>
+                                            <div class="fw-semibold">@feedback.Subject</div>
+                                            <details class="feedback-details">
+                                                <summary>Показать текст</summary>
+                                                <p class="mb-0 mt-1 small">@feedback.Message</p>
+                                            </details>
+                                        </td>
+                                        <td>
+                                            @if (feedback.IsResolved)
+                                            {
+                                                <span class="badge bg-success">Обработано</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning text-dark">В работе</span>
+                                            }
+                                        </td>
+                                        <td class="text-end">
+                                            <button type="button"
+                                                    class="btn btn-sm @(feedback.IsResolved ? "btn-outline-secondary" : "btn-dark")"
+                                                    @onclick="() => ToggleResolvedAsync(feedback)"
+                                                    disabled="@(busyFeedbackId == feedback.Id)">
+                                                @if (feedback.IsResolved)
+                                                {
+                                                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                                    <span>Вернуть</span>
+                                                }
+                                                else
+                                                {
+                                                    <i class="bi bi-check2-circle me-1"></i>
+                                                    <span>Обработано</span>
+                                                }
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private bool isLoading = true;
+    private bool accessDenied;
+    private List<User> users = new();
+    private List<ContactFeedback> feedbacks = new();
+    private string userSearch = string.Empty;
+    private string userFilter = "all";
+    private string feedbackFilter = "open";
+    private string activeTab = "users";
+    private string? message;
+    private bool messageIsError;
+    private int? busyUserId;
+    private int? busyFeedbackId;
+    private int reloadToken;
+
+    private int AdminCount => users.Count(u => UserRole.IsAdmin(u.GlobalRole));
+    private int UnconfirmedCount => users.Count(u => !u.IsEmailConfirmed);
+    private int OpenFeedbackCount => feedbacks.Count(f => !f.IsResolved);
+
+    private IEnumerable<User> FilteredUsers
+    {
+        get
+        {
+            IEnumerable<User> query = users;
+
+            if (!string.IsNullOrWhiteSpace(userSearch))
+            {
+                string term = userSearch.Trim();
+                query = query.Where(u =>
+                    u.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    u.Email.Contains(term, StringComparison.OrdinalIgnoreCase));
+            }
+
+            query = userFilter switch
+            {
+                "admins" => query.Where(u => UserRole.IsAdmin(u.GlobalRole)),
+                "unconfirmed" => query.Where(u => !u.IsEmailConfirmed),
+                _ => query
+            };
+
+            return query.OrderBy(u => u.Name).ThenBy(u => u.Email);
+        }
+    }
+
+    private IEnumerable<ContactFeedback> FilteredFeedbacks
+    {
+        get
+        {
+            return feedbackFilter switch
+            {
+                "resolved" => feedbacks.Where(f => f.IsResolved),
+                "all" => feedbacks,
+                _ => feedbacks.Where(f => !f.IsResolved)
+            };
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        AuthService.OnChange += HandleAuthChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && AuthService.IsInitialized)
+        {
+            await LoadAsync();
+        }
+    }
+
+    private void HandleAuthChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            if (!AuthService.IsInitialized)
+            {
+                return;
+            }
+
+            if (!AuthService.IsLoggedIn || AuthService.CurrentUser == null)
+            {
+                isLoading = false;
+                accessDenied = false;
+                StateHasChanged();
+                return;
+            }
+
+            if (!AuthService.IsAdmin)
+            {
+                isLoading = false;
+                accessDenied = true;
+                StateHasChanged();
+                return;
+            }
+
+            await LoadAsync();
+            StateHasChanged();
+        });
+    }
+
+    private async Task LoadAsync()
+    {
+        if (AuthService.CurrentUser == null)
+        {
+            isLoading = false;
+            return;
+        }
+
+        isLoading = true;
+        int actorId = AuthService.CurrentUser.Id;
+
+        var loadedUsers = await UserService.GetAllUsersAsync(actorId);
+        var loadedFeedbacks = await FeedbackService.GetAllFeedbacksAsync(actorId);
+
+        if (loadedUsers == null || loadedFeedbacks == null)
+        {
+            accessDenied = true;
+            isLoading = false;
+            return;
+        }
+
+        users = loadedUsers;
+        feedbacks = loadedFeedbacks;
+        accessDenied = false;
+        isLoading = false;
+    }
+
+    private async Task ChangeRoleAsync(User user, string? role)
+    {
+        if (AuthService.CurrentUser == null || string.IsNullOrWhiteSpace(role))
+        {
+            return;
+        }
+
+        busyUserId = user.Id;
+        var result = await UserService.SetUserRoleAsync(AuthService.CurrentUser.Id, user.Id, role);
+        message = result.Message;
+        messageIsError = !result.Success;
+
+        if (result.Success)
+        {
+            user.GlobalRole = UserRole.Normalize(role);
+        }
+        else
+        {
+            reloadToken++;
+        }
+
+        busyUserId = null;
+    }
+
+    private async Task ToggleResolvedAsync(ContactFeedback feedback)
+    {
+        if (AuthService.CurrentUser == null)
+        {
+            return;
+        }
+
+        busyFeedbackId = feedback.Id;
+        bool targetState = !feedback.IsResolved;
+        var result = await FeedbackService.SetResolvedAsync(
+            AuthService.CurrentUser.Id, feedback.Id, targetState);
+
+        message = result.Message;
+        messageIsError = !result.Success;
+
+        if (result.Success)
+        {
+            feedback.IsResolved = targetState;
+        }
+
+        busyFeedbackId = null;
+    }
+
+    private void ShowUsersTab() => activeTab = "users";
+    private void ShowFeedbacksTab() => activeTab = "feedbacks";
+    private void ShowOpenFeedbacks() => feedbackFilter = "open";
+    private void ShowResolvedFeedbacks() => feedbackFilter = "resolved";
+    private void ShowAllFeedbacks() => feedbackFilter = "all";
+
+    private static string Initial(string? name)
+    {
+        return string.IsNullOrWhiteSpace(name)
+            ? "?"
+            : char.ToUpperInvariant(name.Trim()[0]).ToString();
+    }
+
+    public void Dispose()
+    {
+        AuthService.OnChange -= HandleAuthChanged;
+    }
+}
