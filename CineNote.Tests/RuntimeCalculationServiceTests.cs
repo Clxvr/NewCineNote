@@ -108,7 +108,7 @@ public class RuntimeCalculationServiceTests
 
         var summary = _service.CalculateProjectRuntime(new[] { scene });
 
-        // «Привет мир & тишина» — 4 слова
+        
         Assert.Equal(4, summary.TotalWords);
         Assert.Equal("Привет мир & тишина", summary.SceneItems[0].PlainText);
     }
