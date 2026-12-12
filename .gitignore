@@ -364,3 +364,7 @@ FodyWeavers.xsd
 
 # CineNote user uploads
 CineNote/wwwroot/uploads/avatars/
+# Локальные инструменты агента и скиллы
+.opencode/
+.agent/
+.tmp_screens/
