@@ -1,0 +1,24 @@
+@page "/dev/error-probe"
+@inject IWebHostEnvironment Env
+
+<h2>Диагностическая страница</h2>
+<p>Используется для проверки ErrorBoundary в режиме разработки.</p>
+
+@code {
+    private static int _renders;
+
+    protected override void OnInitialized()
+    {
+        if (!Env.IsDevelopment())
+        {
+            return;
+        }
+
+        _renders++;
+
+        if (_renders == 2)
+        {
+            throw new InvalidOperationException("Тестовое исключение для проверки ErrorBoundary");
+        }
+    }
+}

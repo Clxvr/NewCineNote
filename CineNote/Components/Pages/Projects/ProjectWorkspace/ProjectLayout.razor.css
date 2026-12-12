@@ -166,8 +166,46 @@
 }
 
 @media (max-width: 991px) {
+    .workspace-container {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+    }
+
     .workspace-sidebar {
         max-width: none;
         margin: 0;
+        padding: 8px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .workspace-sidebar-title {
+        display: none !important;
+    }
+
+    .workspace-nav-list {
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+    }
+
+    .workspace-sidebar ::deep .workspace-nav-link {
+        padding: 8px 12px;
+        min-height: 44px;
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+    .workspace-sidebar ::deep .workspace-nav-link:hover {
+        transform: none;
+    }
+
+    .workspace-content {
+        padding: 1rem !important;
+    }
+
+    .workspace-header h2 {
+        font-size: 1.35rem;
+        overflow-wrap: anywhere;
     }
 }

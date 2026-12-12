@@ -13,12 +13,13 @@
                 <span>CineNote</span>
             </a>
 
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#scriptNav">
+            <button class="navbar-toggler border-0" type="button" @onclick="ToggleNav"
+                    aria-expanded="@(navOpen ? "true" : "false")" aria-label="Меню">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            <div class="collapse navbar-collapse" id="scriptNav">
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+            <div class="collapse navbar-collapse @(navOpen ? "show" : "")" id="scriptNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-1" @onclick="CloseNav">
                     @if (AuthService.IsLoggedIn && AuthService.CurrentUser != null)
                     {
                         <li class="nav-item">
@@ -90,6 +91,12 @@
 </div>
 
 @code {
+    private bool navOpen;
+
+    private void ToggleNav() => navOpen = !navOpen;
+
+    private void CloseNav() => navOpen = false;
+
     private string UserInitial
     {
         get

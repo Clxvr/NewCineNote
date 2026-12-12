@@ -1,7 +1,35 @@
-﻿<Router AppAssembly="@typeof(Program).Assembly" AdditionalAssemblies="new[] { typeof(App).Assembly }">
+﻿@inject NavigationManager Navigation
+
+<Router AppAssembly="@typeof(Program).Assembly" AdditionalAssemblies="new[] { typeof(App).Assembly }">
     <Found Context="routeData">
-        <RouteView RouteData="@routeData" DefaultLayout="@typeof(Layout.MainLayout)" />
-        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+        <ErrorBoundary @ref="boundary">
+            <ChildContent>
+                <RouteView RouteData="@routeData" DefaultLayout="@typeof(Layout.MainLayout)" />
+                <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+            </ChildContent>
+            <ErrorContent Context="exception">
+                <div class="error-boundary-wrap">
+                    <div class="error-boundary-card">
+                        <i class="bi bi-bug-fill error-boundary-icon"></i>
+                        <h2 class="error-boundary-title">Страница не загрузилась</h2>
+                        <p class="error-boundary-text">
+                            При отображении этого раздела произошла ошибка. Данные проекта не потеряны —
+                            можно повторить попытку или вернуться к списку проектов.
+                        </p>
+                        <p class="error-boundary-details">@exception.Message</p>
+                        <div class="error-boundary-actions">
+                            <button type="button" class="btn btn-warning rounded-3 px-4 py-2 fw-semibold text-dark"
+                                    @onclick="Recover">
+                                <i class="bi bi-arrow-clockwise me-1"></i> Повторить
+                            </button>
+                            <a class="btn btn-outline-dark rounded-3 px-4 py-2 fw-semibold" href="/projects">
+                                <i class="bi bi-folder2-open me-1"></i> К проектам
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </ErrorContent>
+        </ErrorBoundary>
     </Found>
     <NotFound>
         <LayoutView Layout="@typeof(Layout.MainLayout)">
@@ -9,3 +37,18 @@
         </LayoutView>
     </NotFound>
 </Router>
+
+@code {
+    private ErrorBoundary? boundary;
+
+    private void Recover()
+    {
+        if (boundary is null)
+        {
+            Navigation.Refresh();
+            return;
+        }
+
+        boundary.Recover();
+    }
+}

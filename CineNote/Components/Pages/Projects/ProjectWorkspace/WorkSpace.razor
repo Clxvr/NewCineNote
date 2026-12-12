@@ -162,11 +162,24 @@ else
                 </div>
             </div>
 
-            <SynopsisEditor @ref="synopsisEditor"
-                            @key="ProjectId"
-                            InitialContent="@currentSynopsis"
-                            OnSave="HandleSaveSynopsis"
-                            IsReadOnly="@(!canEdit)" />
+            <ErrorBoundary @ref="synopsisBoundary">
+                <ChildContent>
+                    <SynopsisEditor @ref="synopsisEditor"
+                                    @key="ProjectId"
+                                    InitialContent="@currentSynopsis"
+                                    OnSave="HandleSaveSynopsis"
+                                    IsReadOnly="@(!canEdit)" />
+                </ChildContent>
+                <ErrorContent Context="exception">
+                    <div class="alert alert-warning small mb-0">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                        Редактор синопсиса недоступен: @exception.Message
+                        <button type="button" class="btn btn-sm btn-outline-dark ms-2" @onclick="RecoverSynopsis">
+                            Перезагрузить редактор
+                        </button>
+                    </div>
+                </ErrorContent>
+            </ErrorBoundary>
 
         </div>
 
@@ -183,6 +196,7 @@ else
 
     private string currentSynopsis = string.Empty;
     private SynopsisEditor? synopsisEditor;
+    private ErrorBoundary? synopsisBoundary;
     private ProjectRuntimeSummary runtimeSummary = new();
 
     private bool isEditingLogline;
@@ -195,6 +209,11 @@ else
     {
         if (!canEdit || !isEditingLogline || project == null) return false;
         return editedLogline.Trim() != (project.Logline ?? string.Empty).Trim();
+    }
+
+    private void RecoverSynopsis()
+    {
+        synopsisBoundary?.Recover();
     }
 
     private async Task OnBeforeInternalNavigation(LocationChangingContext context)
