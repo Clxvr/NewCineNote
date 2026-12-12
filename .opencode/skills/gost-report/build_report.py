@@ -29,9 +29,12 @@
 }
 
 Вместо отдельных массивов можно использовать "blocks" с типами
-paragraph / heading / code / image / page_break — порядок сохраняется.
-Пути к рисункам разрешаются относительно JSON-файла, затем рабочей папки
-и корня проекта. Скрипт рассчитан на запуск из корня проекта CineNote.
+paragraph / heading / code / image / table / page_break — порядок сохраняется.
+Листинг по умолчанию печатается обычным текстом (Times New Roman 11 pt) без
+рамок и заливки; blocks типа "code" и "listing_style": "code" включают
+оформление кодовым блоком. Пути к рисункам разрешаются относительно JSON-файла,
+затем рабочей папки и корня проекта. Скрипт рассчитан на запуск из корня
+проекта CineNote.
 """
 from __future__ import annotations
 
@@ -304,6 +307,22 @@ def set_cell_margins(cell, top: int = 80, left: int = 120,
         tc_mar.append(el)
 
 
+def add_plain_listing(doc, caption: str, content) -> None:
+    """Листинг обычным текстом: без рамок, заливки и таблиц."""
+    if caption:
+        add_paragraph(doc, caption, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT,
+                      first_line_cm=0, before=10, after=4, line=1.0,
+                      keep_next=True)
+
+    text = content if isinstance(content, str) else "\n".join(content or [])
+    for line in text.splitlines():
+        p = doc.add_paragraph()
+        style_paragraph(p, align=WD_ALIGN_PARAGRAPH.LEFT, first_line_cm=0,
+                        before=0, after=0, line=1.0)
+        run = p.add_run(line)
+        set_run(run, size=11)
+
+
 def add_code_block(doc, caption: str, content) -> None:
     """Код в рамке: моноширинный шрифт, светлый фон, без отступов."""
     if caption:
@@ -441,6 +460,55 @@ def add_page_numbers(doc) -> None:
         settings.append(update)
 
 
+def add_data_table(doc, *, caption: str = "", columns, rows,
+                   widths=None, font_pt: float = 8.0,
+                   header_fill: str = "EFEFEF") -> None:
+    """Таблица данных: рамки, шапка с фоном, повтор шапки на новой странице."""
+    if caption:
+        add_paragraph(doc, caption, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT,
+                      first_line_cm=0, before=10, after=4, line=1.0,
+                      keep_next=True)
+
+    col_count = len(columns)
+    table = doc.add_table(rows=1 + len(rows), cols=col_count)
+    set_table_borders(table)
+    set_table_width(table, PAGE_WIDTH_CM)
+
+    if not widths:
+        widths = [1.0] * col_count
+    scale = PAGE_WIDTH_CM / sum(widths)
+    widths = [w * scale for w in widths]
+
+    def fill_cell(cell, text, *, bold=False,
+                  align=WD_ALIGN_PARAGRAPH.LEFT) -> None:
+        p = cell.paragraphs[0]
+        style_paragraph(p, align=align, first_line_cm=0,
+                        before=2, after=2, line=1.0)
+        run = p.add_run(str(text))
+        set_run(run, size=font_pt, bold=bold)
+        set_cell_margins(cell, top=40, left=70, bottom=40, right=70)
+
+    for index, name in enumerate(columns):
+        cell = table.rows[0].cells[index]
+        fill_cell(cell, name, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
+        shade_cell(cell, header_fill)
+
+    for row_index, row in enumerate(rows, start=1):
+        for col_index in range(col_count):
+            value = row[col_index] if col_index < len(row) else ""
+            fill_cell(table.rows[row_index].cells[col_index], value)
+
+    for row in table.rows:
+        for col_index, cell in enumerate(row.cells):
+            cell.width = Cm(widths[col_index])
+
+    header_props = table.rows[0]._tr.get_or_add_trPr()
+    header_props.append(OxmlElement("w:tblHeader"))
+
+    spacer = doc.add_paragraph()
+    style_paragraph(spacer, first_line_cm=0, line=1.0)
+
+
 # --------------------------------------------------------------------------- #
 #  Рендер структуры отчёта
 # --------------------------------------------------------------------------- #
@@ -483,6 +551,13 @@ def render_blocks(doc, blocks, figure_number: int, base_dir: Path) -> int:
                       figure_number, block.get("width_cm"))
         elif kind == "page_break":
             doc.add_page_break()
+        elif kind == "table":
+            add_data_table(doc,
+                           caption=block.get("caption", ""),
+                           columns=block.get("columns") or [],
+                           rows=block.get("rows") or [],
+                           widths=block.get("widths"),
+                           font_pt=float(block.get("font_pt", 8)))
     return figure_number
 
 
@@ -620,12 +695,16 @@ def build(json_path: Path) -> Path:
             add_paragraph(doc, "Листинг:", bold=True,
                           align=WD_ALIGN_PARAGRAPH.CENTER,
                           first_line_cm=0, before=12, after=6)
+            plain_listing = data.get("listing_style", "plain") != "code"
             for item in listing:
                 if isinstance(item, str):
-                    add_code_block(doc, "", item)
+                    caption, content = "", item
                 else:
-                    add_code_block(doc, item.get("caption", ""),
-                                   item.get("content", ""))
+                    caption, content = item.get("caption", ""), item.get("content", "")
+                if plain_listing:
+                    add_plain_listing(doc, caption, content)
+                else:
+                    add_code_block(doc, caption, content)
 
         # 8. Нумерация страниц и сохранение.
         add_page_numbers(doc)
