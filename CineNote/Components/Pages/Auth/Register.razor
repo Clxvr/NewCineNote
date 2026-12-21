@@ -60,6 +60,27 @@
                 </div>
             </div>
 
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Повтор пароля:</label>
+                <div class="input-group password-group">
+                    <input type="@(showPassword ? "text" : "password")"
+                           class="form-control"
+                           placeholder="Повторите пароль"
+                           value="@repeatPassword"
+                           @oninput="OnRepeatPasswordInput" />
+                    <button type="button" class="password-toggle-btn" @onclick="TogglePassword" title="@(showPassword ? "Скрыть пароль" : "Показать пароль")">
+                        <i class="bi @(showPassword ? "bi-eye-slash" : "bi-eye") fs-5"></i>
+                    </button>
+                </div>
+                @if (repeatPasswordTouched && !PasswordsMatch)
+                {
+                    <div class="field-error-box">
+                        <i class="bi bi-exclamation-circle-fill"></i>
+                        <span>Пароли не совпадают</span>
+                    </div>
+                }
+            </div>
+
             @if (!string.IsNullOrEmpty(errorMessage))
             {
                 <div class="alert alert-danger py-2 small mb-3">@errorMessage</div>
@@ -89,6 +110,10 @@
     private string? successMessage;
     private bool showPassword = false;
     private bool passwordTouched = false;
+    private string repeatPassword = string.Empty;
+    private bool repeatPasswordTouched = false;
+
+    private bool PasswordsMatch => !string.IsNullOrEmpty(newUser.Password) && newUser.Password == repeatPassword;
 
     private bool HasMinLength => (newUser.Password?.Length ?? 0) >= 8;
     private bool HasUpperCase => !string.IsNullOrEmpty(newUser.Password) && newUser.Password.Any(char.IsUpper);
@@ -105,6 +130,12 @@
         newUser.Password = e.Value?.ToString() ?? string.Empty;
         passwordTouched = true;
         editContext?.NotifyFieldChanged(FieldIdentifier.Create(() => newUser.Password));
+    }
+
+    private void OnRepeatPasswordInput(ChangeEventArgs e)
+    {
+        repeatPassword = e.Value?.ToString() ?? string.Empty;
+        repeatPasswordTouched = true;
     }
 
     private bool HasFieldError(string fieldName)
@@ -135,6 +166,13 @@
 
         if (editContext == null || !editContext.Validate())
         {
+            return;
+        }
+
+        if (!PasswordsMatch)
+        {
+            repeatPasswordTouched = true;
+            errorMessage = "Пароли не совпадают. Проверьте ввод.";
             return;
         }
 
