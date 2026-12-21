@@ -83,25 +83,6 @@ h3 {
     display: none;
 }
 
-.btn-primary {
-    background: linear-gradient(135deg, #f7cb53 0%, #f1be36 100%) !important;
-    border: none !important;
-    border-radius: 10px;
-    padding: 12px;
-    font-weight: 600;
-    font-size: 1rem;
-    color: #1a1a1a !important;
-    box-shadow: 0 4px 12px rgba(241, 190, 54, 0.3);
-    transition: all 0.2s ease;
-}
-
-    .btn-primary:hover {
-        background: linear-gradient(135deg, #f1be36 0%, #e0b034 100%) !important;
-        transform: translateY(-1px);
-        box-shadow: 0 6px 16px rgba(241, 190, 54, 0.4);
-        color: #1a1a1a !important;
-    }
-
 a {
     color: #b8860b;
     text-decoration: none;
