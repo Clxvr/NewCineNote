@@ -10,7 +10,7 @@
 @inject AuthService AuthService
 @inject IJSRuntime JS
 
-<NavigationLock ConfirmExternalNavigation="@HasLoglineChanges()"
+<NavigationLock ConfirmExternalNavigation="@HasAnyUnsavedChanges()"
                 OnBeforeInternalNavigation="OnBeforeInternalNavigation" />
 
 @if (isLoading)
@@ -164,6 +164,7 @@ else
                                     @key="ProjectId"
                                     InitialContent="@currentSynopsis"
                                     OnSave="HandleSaveSynopsis"
+                                    OnChange="OnSynopsisChanged"
                                     IsReadOnly="@(!canEdit)" />
                 </ChildContent>
                 <ErrorContent Context="exception">
@@ -201,10 +202,22 @@ else
     private string editedLogline = string.Empty;
     private string loglineMessage = string.Empty;
 
+    private bool hasUnsavedSynopsis;
+
     private bool HasLoglineChanges()
     {
         if (!canEdit || !isEditingLogline || project == null) return false;
         return editedLogline.Trim() != (project.Logline ?? string.Empty).Trim();
+    }
+
+    private bool HasAnyUnsavedChanges()
+    {
+        return HasLoglineChanges() || (canEdit && hasUnsavedSynopsis);
+    }
+
+    private void OnSynopsisChanged()
+    {
+        hasUnsavedSynopsis = true;
     }
 
     private void RecoverSynopsis()
@@ -216,7 +229,7 @@ else
     {
         if (!canEdit) return;
 
-        bool hasUnsaved = HasLoglineChanges();
+        bool hasUnsaved = HasLoglineChanges() || hasUnsavedSynopsis;
         if (!hasUnsaved && synopsisEditor != null)
         {
             hasUnsaved = await synopsisEditor.HasUnsavedChangesAsync();
@@ -326,5 +339,6 @@ else
 
         currentSynopsis = updatedContent;
         project!.Synopsis = updatedContent;
+        hasUnsavedSynopsis = false;
     }
 }

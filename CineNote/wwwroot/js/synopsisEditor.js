@@ -77,3 +77,16 @@ export function printContent(element) {
         printWindow.print();
     };
 }
+
+export function onContentChange(element, dotNetRef) {
+    if (!element || !element.__quill) {
+        return;
+    }
+    const quill = element.__quill;
+    quill.on('text-change', function () {
+        try {
+            dotNetRef.invokeMethodAsync('NotifyChanged');
+        } catch (e) {
+        }
+    });
+}

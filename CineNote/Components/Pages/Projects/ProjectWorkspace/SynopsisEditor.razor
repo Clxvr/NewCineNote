@@ -49,8 +49,12 @@
     [Parameter]
     public bool IsReadOnly { get; set; }
 
+    [Parameter]
+    public EventCallback OnChange { get; set; }
+
     private ElementReference editorElement;
     private IJSObjectReference? jsModule;
+    private DotNetObjectReference<SynopsisEditor>? selfRef;
 
     private bool isSaving;
     private string saveMessage = string.Empty;
@@ -70,6 +74,9 @@
                     "initializeEditor",
                     editorElement,
                     InitialContent);
+
+                selfRef = DotNetObjectReference.Create(this);
+                await jsModule.InvokeVoidAsync("onContentChange", editorElement, selfRef);
 
                 saveMessage = string.Empty;
                 StateHasChanged();
@@ -111,6 +118,12 @@
         {
             isSaving = false;
         }
+    }
+
+    [JSInvokable]
+    public async Task NotifyChanged()
+    {
+        await OnChange.InvokeAsync();
     }
 
     public async Task<bool> HasUnsavedChangesAsync()
@@ -167,5 +180,7 @@
             {
             }
         }
+
+        selfRef?.Dispose();
     }
 }
