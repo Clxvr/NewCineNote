@@ -354,7 +354,7 @@
 
 /* --- Мобильная вёрстка --- */
 
-@media (hover: none), (max-width: 991.98px) {
+@media (hover: none) {
     .scene-card .card-footer-actions,
     .delete-badge {
         opacity: 1;
@@ -454,4 +454,162 @@
         justify-content: center;
     }
 
+}
+
+/* ===== Тёмная тема: статусы сцен, кнопки действий, зоны перетаскивания ===== */
+html[data-theme="dark"] .badge-status-draft {
+    background-color: var(--cn-surface-3) !important;
+    color: #C7CEDA !important;
+    border-color: #3B4250 !important;
+}
+
+html[data-theme="dark"] .badge-status-draft:hover {
+    background-color: #2F3644 !important;
+    color: #E6E9EF !important;
+}
+
+html[data-theme="dark"] .badge-status-inprogress {
+    background-color: #132B3A !important;
+    color: #7DD3FC !important;
+    border-color: #1E4A63 !important;
+}
+
+html[data-theme="dark"] .badge-status-inprogress:hover {
+    background-color: #17364A !important;
+    color: #BAE6FD !important;
+}
+
+html[data-theme="dark"] .badge-status-ready {
+    background-color: #14301F !important;
+    color: #86EFAC !important;
+    border-color: #1F5A34 !important;
+}
+
+html[data-theme="dark"] .badge-status-ready:hover {
+    background-color: #1A3D27 !important;
+    color: #BBF7D0 !important;
+}
+
+html[data-theme="dark"] .badge-dramatic-exposition {
+    background-color: var(--cn-surface-3);
+    color: #C7CEDA;
+    border-color: #3B4250;
+}
+
+html[data-theme="dark"] .badge-dramatic-midpoint {
+    background-color: #3A2A10;
+    color: #FCD34D;
+    border-color: #5A4218;
+}
+
+html[data-theme="dark"] .badge-dramatic-climax {
+    background-color: #3A1D1D;
+    color: #FCA5A5;
+    border-color: #7F1D1D;
+}
+
+html[data-theme="dark"] .badge-dramatic-resolution {
+    background-color: var(--cn-surface-2);
+    color: var(--cn-text);
+    border-color: #3B4250;
+}
+
+html[data-theme="dark"] .act-empty-dropzone,
+html[data-theme="dark"] .act-empty-dropzone:hover {
+    background-color: var(--cn-surface-2) !important;
+    color: var(--cn-text-muted);
+}
+
+html[data-theme="dark"] .act-select-badge {
+    background-color: var(--cn-surface-2);
+    color: var(--cn-text);
+    border-color: var(--cn-border);
+}
+
+html[data-theme="dark"] .act-select-badge:hover {
+    background-color: var(--cn-surface-3);
+    color: var(--cn-text);
+    border-color: #4B5563;
+}
+
+html[data-theme="dark"] .status-filter-btn {
+    background-color: var(--cn-surface-3);
+    color: var(--cn-text-muted);
+}
+
+html[data-theme="dark"] .status-filter-btn:hover {
+    background-color: #2F3644;
+    color: var(--cn-text);
+}
+
+html[data-theme="dark"] .status-filter-btn.active {
+    background-color: var(--primary-amber) !important;
+    color: #111827 !important;
+}
+
+html[data-theme="dark"] .btn-action-subtle {
+    background-color: var(--cn-surface-2);
+    border-color: var(--cn-border);
+    color: var(--cn-text);
+}
+
+html[data-theme="dark"] .btn-action-subtle:hover {
+    background-color: #3A2A10;
+    border-color: #5A4218;
+    color: #FCD34D;
+}
+
+html[data-theme="dark"] .btn-action-delete {
+    background-color: #3A1D1D;
+    border-color: #7F1D1D;
+    color: #FCA5A5;
+}
+
+html[data-theme="dark"] .btn-action-delete:hover {
+    background-color: #4A2222;
+    border-color: #991B1B;
+    color: #FECACA;
+}
+
+html[data-theme="dark"] .delete-badge {
+    background-color: #3A1D1D;
+    border-color: #7F1D1D;
+    color: #FCA5A5;
+}
+
+html[data-theme="dark"] .edit-title-btn:hover {
+    color: var(--primary-amber) !important;
+}
+
+html[data-theme="dark"] .scene-card.drop-target,
+html[data-theme="dark"] .act-drag-hoverable:hover,
+html[data-theme="dark"] .act-drop-target-active {
+    background-color: #241E12 !important;
+}
+
+html[data-theme="dark"] .view-switch-btn {
+    color: var(--cn-text-muted);
+}
+
+html[data-theme="dark"] .view-switch-btn.active-view {
+    background-color: var(--primary-amber) !important;
+    color: #111827 !important;
+    box-shadow: none;
+}
+
+html[data-theme="dark"] .badge.bg-light,
+html[data-theme="dark"] .badge.bg-white {
+    background-color: var(--cn-surface-3) !important;
+    color: var(--cn-text) !important;
+    border-color: var(--cn-border) !important;
+}
+
+html[data-theme="dark"] .badge.bg-warning {
+    background-color: var(--primary-amber) !important;
+    color: #111827 !important;
+}
+
+html[data-theme="dark"] .badge.bg-dark {
+    background-color: var(--cn-surface-3) !important;
+    color: var(--cn-text) !important;
 }

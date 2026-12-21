@@ -296,6 +296,22 @@ button {
     border-radius: 50rem;
 }
 
+html[data-theme="dark"] .pill-tab-group {
+    background-color: var(--cn-surface-2) !important;
+    border-color: var(--cn-border) !important;
+}
+
+html[data-theme="dark"] .pill-tab-group .btn-dark,
+html[data-theme="dark"] .pill-tab-group .btn-dark:hover {
+    background-color: var(--cn-surface-3) !important;
+    border-color: var(--cn-border) !important;
+    color: var(--cn-text) !important;
+}
+
+html[data-theme="dark"] .pill-tab-group .btn.text-muted {
+    color: var(--cn-text-muted) !important;
+}
+
 /* Элемент списка с чекбоксом */
 .select-check-card {
     display: flex;
@@ -686,15 +702,15 @@ html[data-theme="dark"] .btn-outline-dark:hover {
 }
 
 html[data-theme="dark"] .btn-dark {
-    background-color: #E5E7EB !important;
-    border-color: #E5E7EB !important;
-    color: #111827 !important;
+    background-color: var(--cn-surface-3) !important;
+    border-color: #3B4250 !important;
+    color: var(--cn-text) !important;
 }
 
 html[data-theme="dark"] .btn-dark:hover {
-    background-color: #FFFFFF !important;
-    border-color: #FFFFFF !important;
-    color: #111827 !important;
+    background-color: #2F3644 !important;
+    border-color: #4B5563 !important;
+    color: #FFFFFF !important;
 }
 
 html[data-theme="dark"] .btn-light {
@@ -991,4 +1007,57 @@ html[data-theme="dark"] .admin-tabs .nav-link.active {
 
 html[data-theme="dark"] .feedback-details summary {
     color: var(--cn-text-muted);
+}
+
+/* Статусы сцен в тёмной теме (используются на нескольких страницах) */
+html[data-theme="dark"] .badge-status-draft {
+    background-color: var(--cn-surface-3) !important;
+    color: #C7CEDA !important;
+    border-color: #3B4250 !important;
+}
+
+html[data-theme="dark"] .badge-status-inprogress {
+    background-color: #132B3A !important;
+    color: #7DD3FC !important;
+    border-color: #1E4A63 !important;
+}
+
+html[data-theme="dark"] .badge-status-ready {
+    background-color: #14301F !important;
+    color: #86EFAC !important;
+    border-color: #1F5A34 !important;
+}
+
+/* Bootstrap-бейджи в тёмной теме */
+html[data-theme="dark"] .badge.bg-light,
+html[data-theme="dark"] .badge.bg-white {
+    background-color: var(--cn-surface-3) !important;
+    color: var(--cn-text) !important;
+    border-color: var(--cn-border) !important;
+}
+
+html[data-theme="dark"] .badge.bg-warning {
+    background-color: var(--primary-amber) !important;
+    color: #111827 !important;
+}
+
+html[data-theme="dark"] .badge.bg-primary {
+    background-color: #1E4A63 !important;
+    color: #7DD3FC !important;
+}
+
+html[data-theme="dark"] .badge.bg-success {
+    background-color: #14301F !important;
+    color: #86EFAC !important;
+}
+
+html[data-theme="dark"] .badge.bg-secondary,
+html[data-theme="dark"] .badge.bg-dark {
+    background-color: var(--cn-surface-3) !important;
+    color: var(--cn-text) !important;
+}
+
+html[data-theme="dark"] .badge.bg-danger {
+    background-color: #3A1D1D !important;
+    color: #FCA5A5 !important;
 }

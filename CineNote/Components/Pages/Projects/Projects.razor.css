@@ -113,3 +113,21 @@
     color: #475569 !important;
     border: 1px solid #CBD5E1;
 }
+
+html[data-theme="dark"] .badge-access-owner {
+    background-color: #3A2A10 !important;
+    color: #FCD34D !important;
+    border-color: #5A4218 !important;
+}
+
+html[data-theme="dark"] .badge-access-editor {
+    background-color: #132B3A !important;
+    color: #7DD3FC !important;
+    border-color: #1E4A63 !important;
+}
+
+html[data-theme="dark"] .badge-access-viewer {
+    background-color: #252B36 !important;
+    color: #C7CEDA !important;
+    border-color: #3B4250 !important;
+}
