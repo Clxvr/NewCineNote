@@ -133,18 +133,12 @@
                                  @ondrop="() => OnDrop(project)">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <div class="d-flex align-items-center gap-2">
-                                        @if (!HasActiveFilters)
-                                        {
-                                            <span class="drag-handle" title="Зажмите для перетаскивания">
-                                                <i class="bi bi-grip-vertical fs-5"></i>
-                                            </span>
-                                        }
                                         <span class="badge px-3 py-2 rounded-3 small fw-semibold genre-badge">
                                             <i class="bi bi-tag-fill me-1"></i> @project.Genre.ToDisplayName()
                                         </span>
                                     </div>
                                     <button class="btn badge px-3 py-2 rounded-3 small fw-semibold delete-badge shadow-none" @onclick="async () => await DeleteProject(project.Id)" title="Удалить проект">
-                                        <i class="bi bi-trash3 me-1"></i>Удалить
+                                        Удалить
                                     </button>
                                 </div>
 
@@ -171,7 +165,7 @@
 
                                 <div class="mt-4 pt-3 border-top">
                                     <a href="/projects/@project.Id" class="btn btn-dark btn-sm w-100 py-2 fw-semibold open-btn">
-                                        <i class="bi bi-folder2-open me-1"></i> Открыть
+                                        Открыть
                                     </a>
                                 </div>
                             </div>
@@ -301,7 +295,7 @@
 
                                 <div class="mt-4 pt-3 border-top d-flex gap-2">
                                     <a href="/projects/@project.Id" class="btn btn-dark btn-sm flex-grow-1 py-2 fw-semibold open-btn">
-                                        <i class="bi bi-folder2-open me-1"></i> Открыть
+                                        Открыть
                                     </a>
                                     <button class="btn btn-outline-danger btn-sm py-2 px-3 fw-semibold"
                                             @onclick="async () => await LeaveSharedProject(project)"
