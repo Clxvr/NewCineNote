@@ -116,9 +116,8 @@
     private RenderFragment RenderPasswordRule(bool isMet, string label)
     {
         string stateClass = isMet ? "met" : (passwordTouched || isSubmitted ? "unmet" : "idle");
-        string iconClass = isMet ? "bi-check-lg" : "bi-dash-lg";
         return @<div class="password-rule-item @stateClass">
-            <i class="bi @iconClass fw-bold"></i>
+            <span class="password-rule-dot" aria-hidden="true"></span>
             <span>@label</span>
         </div>;
     }

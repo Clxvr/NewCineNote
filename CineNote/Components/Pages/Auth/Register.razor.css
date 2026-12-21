@@ -126,18 +126,33 @@ a {
     transition: color 0.15s ease;
 }
 
+.password-rule-dot {
+    width: 7px;
+    height: 7px;
+    min-width: 7px;
+    border-radius: 50%;
+    background-color: #d1d5db;
+    transition: background-color 0.15s ease;
+}
+
 .password-rule-item.met {
-    color: #10b981;
+    color: #047857;
+}
+
+.password-rule-item.met .password-rule-dot {
+    background-color: #10b981;
 }
 
 .password-rule-item.unmet {
-    color: #dc2626;
+    color: #b91c1c;
+}
+
+.password-rule-item.unmet .password-rule-dot {
+    background-color: #dc2626;
 }
 
 .password-rule-item.idle {
     color: #6b7280;
-}
-    transition: color 0.2s ease;
 }
 
     a:hover {
