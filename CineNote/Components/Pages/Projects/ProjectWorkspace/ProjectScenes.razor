@@ -157,10 +157,6 @@ else
                     <div class="act-header p-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2 cursor-pointer"
                          @onclick="() => ToggleAct(act)">
                         <div class="d-flex align-items-center gap-3">
-                            <div class="act-badge-icon rounded-circle d-flex justify-content-center align-items-center"
-                                 style="background-color: @act.ToAccentColor(); color: #ffffff;">
-                                <i class="bi @act.ToIconClass() fs-6"></i>
-                            </div>
                             <div>
                                 <div class="d-flex align-items-center gap-2">
                                     <h5 class="fw-bold text-dark mb-0 fs-6">@act.ToDisplayName()</h5>
@@ -279,10 +275,6 @@ else
                         <div class="act-header p-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2 cursor-pointer"
                              @onclick="() => ToggleLocation(locationKey)">
                             <div class="d-flex align-items-center gap-3">
-                                <div class="act-badge-icon rounded-circle d-flex justify-content-center align-items-center"
-                                     style="background-color: #F59E0B; color: #ffffff;">
-                                    <i class="bi bi-geo-alt-fill fs-6"></i>
-                                </div>
                                 <div>
                                     <div class="d-flex align-items-center gap-2 flex-wrap">
                                         <h5 class="fw-bold text-dark mb-0 fs-6">@locationKey</h5>
