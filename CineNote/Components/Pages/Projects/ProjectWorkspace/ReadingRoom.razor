@@ -58,20 +58,20 @@ else
     <div class="row g-3 mb-4 d-print-none">
         <div class="col-6 col-md-3">
             <div class="cine-card p-3 h-100">
-                <div class="text-muted small mb-1"><i class="bi bi-clock-fill text-warning me-1"></i>Хронометраж</div>
+                <div class="text-muted small mb-1"><i class="bi bi-clock-fill me-1"></i>Хронометраж</div>
                 <div class="fs-3 fw-bold text-dark">~@RuntimeCalculationService.FormatMinutes(summary.TotalMinutes)</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="cine-card p-3 h-100">
-                <div class="text-muted small mb-1"><i class="bi bi-file-earmark-text text-warning me-1"></i>Объем (метраж)</div>
+                <div class="text-muted small mb-1"><i class="bi bi-file-earmark-text me-1"></i>Объем (метраж)</div>
                 <div class="fs-4 fw-bold text-dark">~@summary.EstimatedPages стр.</div>
                 <div class="text-muted small">@summary.TotalWords слов</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="cine-card p-3 h-100">
-                <div class="text-muted small mb-1"><i class="bi bi-layers text-warning me-1"></i>Баланс по актам</div>
+                <div class="text-muted small mb-1"><i class="bi bi-layers me-1"></i>Баланс по актам</div>
                 <div class="small text-dark fw-semibold mt-1">
                     I: @summary.Act1Minutes.ToString("0.#")м · II: @summary.Act2Minutes.ToString("0.#")м · III: @summary.Act3Minutes.ToString("0.#")м
                 </div>
