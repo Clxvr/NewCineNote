@@ -33,7 +33,7 @@ namespace CineNote.Services
                 string htmlMessage = $@"
                     <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 25px; border: 1px solid #e5e7eb; border-radius: 12px; background-color: #ffffff;'>
                         <div style='border-bottom: 2px solid #F59E0B; padding-bottom: 15px; margin-bottom: 20px;'>
-                            <h2 style='color: #111827; margin: 0; font-size: 20px;'>🎬 CineNote — Новое обращение в поддержку</h2>
+                            <h2 style='color: #111827; margin: 0; font-size: 20px;'>CineNote — Новое обращение в поддержку</h2>
                         </div>
                         <table style='width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px;'>
                             <tr>
