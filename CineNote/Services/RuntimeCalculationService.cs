@@ -90,7 +90,6 @@ namespace CineNote.Services
             if (words <= 0)
                 return 0;
 
-            // Страница А4 ≈ 250 слов: начатая страница считается целой
             return (int)Math.Ceiling(words / WordsPerPage);
         }
 

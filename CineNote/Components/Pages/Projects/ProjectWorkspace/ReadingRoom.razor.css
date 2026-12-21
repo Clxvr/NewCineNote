@@ -18,7 +18,6 @@
     background-color: #FFFDF5;
 }
 
-/* Лист чистового сценария формата A4 с полями под брошюровку */
 .a4-paper-container {
     display: flex;
     flex-direction: column;

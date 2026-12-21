@@ -3,9 +3,6 @@ using CineNote.Services;
 
 namespace CineNote.Tests;
 
-/// <summary>
-/// Расчёты хронометража и объёма сценария (день 19) — чистая логика без базы данных.
-/// </summary>
 public class RuntimeCalculationServiceTests
 {
     private const int WordsPerMinute = 150;
@@ -54,7 +51,7 @@ public class RuntimeCalculationServiceTests
     [Fact]
     public void Pages_CeilToWholePage()
     {
-        // 251 слово = начатая третья страница, поэтому 2 страницы
+
         var summary = _service.CalculateProjectRuntime(new[] { SceneWithWords(251) });
 
         Assert.Equal(2, summary.EstimatedPages);
@@ -108,7 +105,6 @@ public class RuntimeCalculationServiceTests
 
         var summary = _service.CalculateProjectRuntime(new[] { scene });
 
-        
         Assert.Equal(4, summary.TotalWords);
         Assert.Equal("Привет мир & тишина", summary.SceneItems[0].PlainText);
     }

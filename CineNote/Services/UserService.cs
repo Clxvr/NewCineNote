@@ -39,10 +39,6 @@ namespace CineNote.Services
             return await context.Users.FirstOrDefaultAsync(u => u.Id == userId);
         }
 
-        /// <summary>
-        /// Возвращает список пользователей для панели администратора.
-        /// null означает, что запрашивающий не является администратором.
-        /// </summary>
         public async Task<List<User>?> GetAllUsersAsync(int actorId)
         {
             using var context = await _contextFactory.CreateDbContextAsync();
@@ -63,7 +59,6 @@ namespace CineNote.Services
                 .ToListAsync();
         }
 
-        /// <summary>Меняет профессиональную роль или назначает/снимает администратора.</summary>
         public async Task<(bool Success, string Message)> SetUserRoleAsync(
             int actorId, int targetId, string role)
         {

@@ -67,10 +67,6 @@ namespace CineNote.Services
             return true;
         }
 
-        /// <summary>
-        /// Возвращает все обращения для панели администратора.
-        /// null означает, что запрашивающий не является администратором.
-        /// </summary>
         public async Task<List<ContactFeedback>?> GetAllFeedbacksAsync(int actorId)
         {
             using var context = await _contextFactory.CreateDbContextAsync();
@@ -90,7 +86,6 @@ namespace CineNote.Services
                 .ToListAsync();
         }
 
-        /// <summary>Отмечает обращение как обработанное или возвращает его в работу.</summary>
         public async Task<(bool Success, string Message)> SetResolvedAsync(
             int actorId, int feedbackId, bool isResolved)
         {

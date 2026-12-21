@@ -2,10 +2,6 @@ using CineNote.Models;
 
 namespace CineNote.Tests;
 
-/// <summary>
-/// Разграничение ролей (день 21–22): роль администратора — служебная строка
-/// «Администратор», в список выбираемых профессий не входит.
-/// </summary>
 public class UserRoleTests
 {
     [Theory]

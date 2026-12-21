@@ -9,6 +9,6 @@ window.cineNoteSetTheme = function (theme) {
     try {
         localStorage.setItem("cinenote-theme", value);
     } catch (e) {
-        // localStorage может быть недоступен (приватный режим) — тема всё равно применится.
+
     }
 };

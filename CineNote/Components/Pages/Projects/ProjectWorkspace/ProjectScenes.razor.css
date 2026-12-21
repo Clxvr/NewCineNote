@@ -1,4 +1,3 @@
-
 .act-card {
     border: 1px solid rgba(0, 0, 0, 0.05) !important;
     transition: all 0.25s ease;
@@ -352,8 +351,6 @@
     opacity: 1;
 }
 
-/* --- Мобильная вёрстка --- */
-
 @media (hover: none) {
     .scene-card .card-footer-actions,
     .delete-badge {
@@ -456,7 +453,6 @@
 
 }
 
-/* ===== Тёмная тема: статусы сцен, кнопки действий, зоны перетаскивания ===== */
 html[data-theme="dark"] .badge-status-draft {
     background-color: var(--cn-surface-3) !important;
     color: #C7CEDA !important;

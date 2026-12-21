@@ -7,7 +7,6 @@ namespace CineNote.Models
         public const string Actor = "Актёр";
         public const string Amateur = "Любитель";
 
-        /// <summary>Служебная роль администратора. В список выбираемых профессий не входит.</summary>
         public const string Admin = "Администратор";
 
         public static readonly IReadOnlyList<string> All = new[]

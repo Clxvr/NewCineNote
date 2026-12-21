@@ -1,5 +1,3 @@
-/* Оболочка панели администратора: своя шапка без пользовательских разделов */
-
 .admin-topbar {
     border-bottom: 3px solid var(--primary-amber, #f59e0b);
 }

@@ -189,7 +189,6 @@
         font-size: 13px;
     }
 
-
     .workspace-content {
         padding: 1rem !important;
     }
@@ -200,7 +199,6 @@
     }
 }
 
-/* Тёмная тема для бейджей доступа (заданы локально, перекрывают app.css) */
 html[data-theme="dark"] .badge-access-owner {
     background-color: #3A2A10 !important;
     color: #FCD34D !important;

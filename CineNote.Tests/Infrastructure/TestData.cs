@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CineNote.Tests.Infrastructure;
 
-/// <summary>Короткие помощники для подготовки данных в тестах.</summary>
 internal static class TestData
 {
     public static async Task<User> SeedUserAsync(
@@ -18,7 +17,7 @@ internal static class TestData
         {
             Name = "Тестовый сценарист",
             Email = email,
-            Password = "Test1234", // в тестах логики авторизации хэш не проверяется
+            Password = "Test1234",
             GlobalRole = role,
             IsEmailConfirmed = true
         };
@@ -47,7 +46,6 @@ internal static class TestData
         return project;
     }
 
-    /// <summary>Добавляет сцены с заданными номерами и актами.</summary>
     public static async Task<List<Scene>> SeedScenesAsync(
         IDbContextFactory<ApplicationDbContext> factory,
         int projectId,
@@ -117,7 +115,6 @@ internal static class TestData
         await db.SaveChangesAsync();
     }
 
-    /// <summary>Сцены в том порядке, в котором их показывает интерфейс: акт, затем номер.</summary>
     public static async Task<List<Scene>> ReadScenesAsync(
         IDbContextFactory<ApplicationDbContext> factory,
         int projectId)

@@ -30,8 +30,7 @@ namespace CineNote.Services
                 }
                 else
                 {
-                    // Первый визит: берём тему, которую уже применил стартовый скрипт
-                    // (светлая или системная тёмная).
+
                     CurrentTheme = await _jsRuntime.InvokeAsync<string>("cineNoteGetTheme");
                 }
 
@@ -59,7 +58,7 @@ namespace CineNote.Services
             }
             catch
             {
-                // Во время prerender JS ещё недоступен — тема применится после запуска цепи.
+
             }
         }
 

@@ -5,10 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CineNote.Tests;
 
-/// <summary>
-/// Продвинутый сценарный таймлайн (день 13): сдвиг, вставка и дублирование сцен
-/// с автоматической перенумерацией. Работает на SQLite в памяти.
-/// </summary>
 public class SceneServiceOrderingTests : IAsyncLifetime
 {
     private SqliteTestContextFactory _factory = null!;
@@ -133,7 +129,7 @@ public class SceneServiceOrderingTests : IAsyncLifetime
             _factory, _projectId,
             (1, MovieAct.Act1), (2, MovieAct.Act1), (3, MovieAct.Act1));
 
-        Scene original = scenes[1]; // «Сцена 2»
+        Scene original = scenes[1];
 
         var hero = await TestData.AddCharacterAsync(_factory, _projectId, "Герой");
         var friend = await TestData.AddCharacterAsync(_factory, _projectId, "Друг");

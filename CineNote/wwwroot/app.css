@@ -192,7 +192,6 @@ button {
     text-align: left !important;
 }
 
-/* Русскоязычные подписи стилей блоков сценария в панели Quill */
 .ql-snow .ql-picker.ql-header {
     width: 165px !important;
 }
@@ -224,11 +223,6 @@ button {
     content: 'Диалог' !important;
 }
 
-/* ==========================================================================
-   Компонентные классы CineNote (замена длинных наборов утилитных классов)
-   ========================================================================== */
-
-/* Блоки пустого состояния и информационные карточки */
 .empty-state-box {
     text-align: center;
     padding: 1.5rem 1rem;
@@ -247,7 +241,6 @@ button {
     background-color: #f8f9fa;
 }
 
-/* Карточки контента */
 .cine-card {
     background-color: #ffffff;
     border: none !important;
@@ -264,7 +257,6 @@ button {
     padding: 2.5rem;
 }
 
-/* Баннер режима совместного доступа (только чтение) */
 .cine-alert-readonly {
     display: flex;
     align-items: center;
@@ -277,7 +269,6 @@ button {
     margin-bottom: 1.5rem;
 }
 
-/* Заголовок страницы или секции */
 .section-header {
     display: flex;
     justify-content: space-between;
@@ -287,7 +278,6 @@ button {
     gap: 1rem;
 }
 
-/* Группа переключателей (таблетка) */
 .pill-tab-group {
     display: inline-flex;
     padding: 0.25rem;
@@ -312,7 +302,6 @@ html[data-theme="dark"] .pill-tab-group .btn.text-muted {
     color: var(--cn-text-muted) !important;
 }
 
-/* Элемент списка с чекбоксом */
 .select-check-card {
     display: flex;
     align-items: center;
@@ -329,7 +318,6 @@ html[data-theme="dark"] .pill-tab-group .btn.text-muted {
     background-color: #f1f3f5;
 }
 
-/* Основная акцентная кнопка формы */
 .btn-cine-submit {
     width: 100%;
     padding: 0.65rem 1rem;
@@ -348,7 +336,6 @@ html[data-theme="dark"] .pill-tab-group .btn.text-muted {
     color: #ffffff !important;
 }
 
-/* Панель быстрого поиска и фильтрации */
 .search-filter-bar {
     display: flex;
     flex-wrap: wrap;
@@ -426,11 +413,6 @@ html[data-theme="dark"] .pill-tab-group .btn.text-muted {
     box-shadow: 0 0 0 0.2rem rgba(245, 158, 11, 0.15);
 }
 
-/* ==========================================================================
-   Тёмная тема (день 21)
-   Переключается атрибутом data-theme="dark" на <html>.
-   ========================================================================== */
-
 html[data-theme="dark"] {
     color-scheme: dark;
     --bg-cream: #0F1115;
@@ -451,7 +433,6 @@ html[data-theme="dark"] body {
     color: var(--cn-text);
 }
 
-/* Шапка и подвал */
 html[data-theme="dark"] .top-navbar {
     background: linear-gradient(135deg, #1B1F27 0%, #141820 100%) !important;
     border-bottom: 2px solid var(--cn-border) !important;
@@ -482,7 +463,6 @@ html[data-theme="dark"] .app-footer {
     color: var(--cn-text-muted) !important;
 }
 
-/* Поверхности и карточки */
 html[data-theme="dark"] .cine-card,
 html[data-theme="dark"] .cine-card-lg,
 html[data-theme="dark"] .cine-alert-readonly,
@@ -582,7 +562,6 @@ html[data-theme="dark"] .workload-progress {
     background-color: var(--cn-surface-3) !important;
 }
 
-/* Утилиты Bootstrap, которые используются в разметке */
 html[data-theme="dark"] .text-dark {
     color: var(--cn-text) !important;
 }
@@ -612,9 +591,6 @@ html[data-theme="dark"] .vr {
     opacity: 1;
 }
 
-/* Формы */
-
-/* Статусы сцен: Bootstrap .badge по умолчанию белый, из-за чего текст пропадал на светлом фоне */
 .badge-status-draft {
     background-color: #F1F5F9 !important;
     color: #0F172A !important;
@@ -639,7 +615,6 @@ html[data-theme="dark"] .vr {
     font-weight: 600;
 }
 
-/* Скрываем встроенный «глазик» браузера, чтобы он не дублировал кнопку показа пароля */
 input[type="password"]::-ms-reveal,
 input[type="password"]::-ms-clear {
     display: none;
@@ -689,7 +664,6 @@ html[data-theme="dark"] .filter-select:focus {
     border-color: var(--primary-amber) !important;
 }
 
-/* Кнопки */
 html[data-theme="dark"] .btn-outline-dark {
     color: var(--cn-text) !important;
     border-color: #4B5563 !important;
@@ -730,7 +704,6 @@ html[data-theme="dark"] .btn-outline-secondary:hover {
     color: #FFFFFF !important;
 }
 
-/* Таблицы */
 html[data-theme="dark"] .table {
     --bs-table-color: var(--cn-text);
     --bs-table-bg: transparent;
@@ -742,7 +715,6 @@ html[data-theme="dark"] .table {
     color: var(--cn-text);
 }
 
-/* Уведомления */
 html[data-theme="dark"] .alert-warning {
     background-color: #3A2A10;
     border-color: #5A4218;
@@ -767,7 +739,6 @@ html[data-theme="dark"] .alert-info {
     color: #7DD3FC;
 }
 
-/* Редактор Quill */
 html[data-theme="dark"] .ql-toolbar.ql-snow,
 html[data-theme="dark"] .ql-container.ql-snow {
     background-color: var(--cn-surface-2);
@@ -800,7 +771,6 @@ html[data-theme="dark"] .ql-snow .ql-picker-options {
     border-color: var(--cn-border);
 }
 
-/* Страница профиля */
 .profile-avatar {
     position: relative;
     width: 64px;
@@ -852,7 +822,6 @@ html[data-theme="dark"] .ql-snow .ql-picker-options {
     border-color: rgba(26, 26, 26, 0.35);
 }
 
-/* Таблицы в тёмной теме: заголовки, строки и hover */
 html[data-theme="dark"] .table {
     --bs-table-color: var(--cn-text);
     --bs-table-bg: transparent;
@@ -952,12 +921,10 @@ html[data-theme="dark"] .share-header-icon {
     }
 }
 
-/* Панель администратора (день 22) */
 .role-admin-readonly {
     background-color: #F8F9FA;
 }
 
-/* Шапка оболочки /admin: только админ-разделы */
 .admin-topbar .nav-link {
     color: #111827;
     font-weight: 600;
@@ -1009,7 +976,6 @@ html[data-theme="dark"] .feedback-details summary {
     color: var(--cn-text-muted);
 }
 
-/* Статусы сцен в тёмной теме (используются на нескольких страницах) */
 html[data-theme="dark"] .badge-status-draft {
     background-color: var(--cn-surface-3) !important;
     color: #C7CEDA !important;
@@ -1028,7 +994,6 @@ html[data-theme="dark"] .badge-status-ready {
     border-color: #1F5A34 !important;
 }
 
-/* Bootstrap-бейджи в тёмной теме */
 html[data-theme="dark"] .badge.bg-light,
 html[data-theme="dark"] .badge.bg-white {
     background-color: var(--cn-surface-3) !important;
