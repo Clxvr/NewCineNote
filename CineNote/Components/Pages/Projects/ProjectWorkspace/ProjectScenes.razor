@@ -823,13 +823,13 @@ else
     private string GetAccentBarStyle(Scene scene)
     {
         if (scene.DramaticStructure == DramaticStructure.Climax)
-            return "background: linear-gradient(180deg, #EF4444 0%, #DC2626 100%); width: 5px;";
+            return "background: #DC2626; width: 5px;";
         if (scene.DramaticStructure == DramaticStructure.Midpoint)
-            return "background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%); width: 5px;";
+            return "background: #D97706; width: 5px;";
         if (scene.DramaticStructure == DramaticStructure.Exposition)
-            return "background: linear-gradient(180deg, #8B5CF6 0%, #7C3AED 100%); width: 5px;";
+            return "background: #7C3AED; width: 5px;";
         if (scene.DramaticStructure == DramaticStructure.Resolution)
-            return "background: linear-gradient(180deg, #06B6D4 0%, #0891B2 100%); width: 5px;";
+            return "background: #0891B2; width: 5px;";
 
         return scene.Status switch
         {
