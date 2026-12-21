@@ -214,9 +214,9 @@
 }
 
 .badge-dramatic-exposition {
-    background-color: #F5F3FF;
-    color: #6D28D9;
-    border: 1px solid #DDD6FE;
+    background-color: #F3F4F6;
+    color: #374151;
+    border: 1px solid #D1D5DB;
     font-size: 0.76rem;
     letter-spacing: 0.2px;
 }
@@ -238,9 +238,9 @@
 }
 
 .badge-dramatic-resolution {
-    background-color: #ECFEFF;
-    color: #0E7490;
-    border: 1px solid #A5F3FC;
+    background-color: #F9FAFB;
+    color: #1F2937;
+    border: 1px solid #D1D5DB;
     font-size: 0.76rem;
     letter-spacing: 0.2px;
 }
