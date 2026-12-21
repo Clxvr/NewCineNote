@@ -39,7 +39,7 @@
 
             @if (canEdit)
             {
-                <button class="btn btn-warning rounded-3 px-4 py-2 fw-semibold text-dark shadow-sm" @onclick="SaveScene" disabled="@isSaving">
+                <button class="btn btn-warning rounded-3 px-4 py-2 fw-semibold text-dark" @onclick="SaveScene" disabled="@isSaving">
                     <i class="bi bi-check-lg me-1"></i> @(isSaving ? "Сохранение..." : "Сохранить и выйти")
                 </button>
             }
@@ -78,13 +78,13 @@
                 <div class="cine-card bg-light">
                     <div class="mb-3">
                         <label class="form-label fw-semibold small text-dark">Название сцены (необязательно)</label>
-                        <InputText @bind-Value="scene.Title" disabled="@(!canEdit)" class="form-control border-0 shadow-sm rounded-3" placeholder="Например: Знакомство в кафе или Побег через крышу" />
+                        <InputText @bind-Value="scene.Title" disabled="@(!canEdit)" class="form-control border-0 rounded-3" placeholder="Например: Знакомство в кафе или Побег через крышу" />
                     </div>
 
                     <div class="row g-3">
                         <div class="col-md-3">
                             <label class="form-label fw-semibold small text-dark">ИНТ/НАТ</label>
-                            <InputSelect @bind-Value="scene.LocationType" disabled="@(!canEdit)" class="form-select border-0 shadow-sm rounded-3">
+                            <InputSelect @bind-Value="scene.LocationType" disabled="@(!canEdit)" class="form-select border-0 rounded-3">
                                 @foreach (LocationType loc in Enum.GetValues(typeof(LocationType)))
                                 {
                                     <option value="@loc">@loc.ToDisplayName()</option>
@@ -93,11 +93,11 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold small text-dark">Объект (Локация)</label>
-                            <InputText @bind-Value="scene.LocationName" disabled="@(!canEdit)" class="form-control border-0 shadow-sm rounded-3 text-uppercase" placeholder="КВАРТИРА ГЕРОЯ" />
+                            <InputText @bind-Value="scene.LocationName" disabled="@(!canEdit)" class="form-control border-0 rounded-3 text-uppercase" placeholder="КВАРТИРА ГЕРОЯ" />
                         </div>
                         <div class="col-md-3">
                             <label class="form-label fw-semibold small text-dark">Время суток</label>
-                            <InputSelect @bind-Value="scene.TimeOfDay" disabled="@(!canEdit)" class="form-select border-0 shadow-sm rounded-3">
+                            <InputSelect @bind-Value="scene.TimeOfDay" disabled="@(!canEdit)" class="form-select border-0 rounded-3">
                                 @foreach (TimeOfDay time in Enum.GetValues(typeof(TimeOfDay)))
                                 {
                                     <option value="@time">@time.ToDisplayName()</option>
@@ -111,7 +111,7 @@
                             <label class="form-label fw-semibold small text-dark">
                                 <i class="bi bi-folder2 me-1 text-warning"></i>Акт сценария
                             </label>
-                            <InputSelect @bind-Value="scene.Act" disabled="@(!canEdit)" class="form-select border-0 shadow-sm rounded-3">
+                            <InputSelect @bind-Value="scene.Act" disabled="@(!canEdit)" class="form-select border-0 rounded-3">
                                 @foreach (MovieAct act in Enum.GetValues(typeof(MovieAct)))
                                 {
                                     <option value="@act">@act.ToDisplayName()</option>
@@ -122,7 +122,7 @@
                             <label class="form-label fw-semibold small text-dark">
                                 <i class="bi bi-hourglass-split me-1 text-warning"></i>Статус готовности
                             </label>
-                            <InputSelect @bind-Value="scene.Status" disabled="@(!canEdit)" class="form-select border-0 shadow-sm rounded-3">
+                            <InputSelect @bind-Value="scene.Status" disabled="@(!canEdit)" class="form-select border-0 rounded-3">
                                 @foreach (SceneStatus status in Enum.GetValues(typeof(SceneStatus)))
                                 {
                                     <option value="@status">@status.ToDisplayName()</option>
@@ -133,7 +133,7 @@
                             <label class="form-label fw-semibold small text-dark">
                                 <i class="bi bi-diagram-3 me-1 text-warning"></i>Поворотная точка
                             </label>
-                            <InputSelect @bind-Value="scene.DramaticStructure" disabled="@(!canEdit)" class="form-select border-0 shadow-sm rounded-3">
+                            <InputSelect @bind-Value="scene.DramaticStructure" disabled="@(!canEdit)" class="form-select border-0 rounded-3">
                                 @foreach (DramaticStructure marker in Enum.GetValues(typeof(DramaticStructure)))
                                 {
                                     <option value="@marker">@marker.ToDisplayName()</option>

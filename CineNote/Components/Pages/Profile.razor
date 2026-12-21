@@ -14,7 +14,7 @@
 
     @if (!AuthService.IsLoggedIn || AuthService.CurrentUser == null)
     {
-        <div class="alert alert-warning shadow-sm p-4 rounded-4">
+        <div class="alert alert-warning p-4 rounded-4">
             <h4 class="fw-bold mb-2">Требуется авторизация</h4>
             <p class="mb-3">Чтобы открыть личный кабинет, войдите в аккаунт CineNote.</p>
             <a href="/login" class="btn btn-dark">Войти в аккаунт</a>
@@ -29,7 +29,7 @@
     }
     else if (currentUser == null)
     {
-        <div class="alert alert-danger shadow-sm p-4 rounded-4">
+        <div class="alert alert-danger p-4 rounded-4">
             <h4 class="fw-bold mb-2">Профиль недоступен</h4>
             <p class="mb-0">Не удалось загрузить данные пользователя. Попробуйте выйти и войти снова.</p>
         </div>

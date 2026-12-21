@@ -13,7 +13,7 @@
 
     <div class="section-header">
         <div class="d-flex align-items-center gap-3">
-            <div class="share-header-icon rounded-4 d-flex align-items-center justify-content-center shadow-sm">
+            <div class="share-header-icon rounded-4 d-flex align-items-center justify-content-center">
                 <i class="bi bi-people-fill fs-3 text-warning"></i>
             </div>
             <div>
@@ -44,7 +44,7 @@
     }
     else if (project == null)
     {
-        <div class="alert alert-danger shadow-sm rounded-4 p-4 text-center">
+        <div class="alert alert-danger rounded-4 p-4 text-center">
             <h5>Проект не найден или у вас нет прав на его просмотр.</h5>
             <a href="/projects" class="btn btn-dark mt-2">К списку проектов</a>
         </div>
@@ -95,7 +95,7 @@
                     </div>
 
                     <div class="col-12 col-md-3">
-                        <button class="btn btn-warning w-100 fw-semibold text-dark shadow-sm py-2 d-flex align-items-center justify-content-center gap-2"
+                        <button class="btn btn-warning w-100 fw-semibold text-dark py-2 d-flex align-items-center justify-content-center gap-2"
                                 @onclick="InviteCollaborator"
                                 disabled="@(isSubmitting || string.IsNullOrWhiteSpace(inviteEmail))">
                             @if (isSubmitting)
@@ -158,7 +158,7 @@
                         <tr class="owner-row">
                             <td>
                                 <div class="d-flex align-items-center gap-3">
-                                    <div class="user-avatar-circle owner-avatar shadow-sm">
+                                    <div class="user-avatar-circle owner-avatar">
                                         @if (!string.IsNullOrEmpty(project.User?.AvatarPath))
                                         {
                                             <img src="@project.User.AvatarPath" alt="@project.User.Name" class="user-avatar-img" />

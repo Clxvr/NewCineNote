@@ -50,7 +50,7 @@
 
         @if (canEdit)
         {
-            <button class="btn btn-warning rounded-3 px-3 py-2 fw-semibold text-dark shadow-sm" @onclick="OpenCreateModal">
+            <button class="btn btn-warning rounded-3 px-3 py-2 fw-semibold text-dark" @onclick="OpenCreateModal">
                 <i class="bi bi-plus-lg me-1"></i> Добавить героя
             </button>
         }
@@ -75,7 +75,7 @@ else if (!characters.Any())
         <p class="text-muted small mb-3">Создайте карточки героев, укажите их роли и характер для сцен.</p>
         @if (canEdit)
         {
-            <button class="btn btn-warning rounded-3 px-4 py-2 fw-semibold text-dark shadow-sm" @onclick="OpenCreateModal">
+            <button class="btn btn-warning rounded-3 px-4 py-2 fw-semibold text-dark" @onclick="OpenCreateModal">
                 <i class="bi bi-plus-lg me-1"></i> Добавить первого героя
             </button>
         }
@@ -670,9 +670,9 @@ else if (activeTab == "arcs")
     {
         return role switch
         {
-            CharacterRole.Protagonist => "bg-primary text-white shadow-sm",
-            CharacterRole.Antagonist => "bg-danger text-white shadow-sm",
-            CharacterRole.Mentor => "bg-warning text-dark shadow-sm",
+            CharacterRole.Protagonist => "bg-primary text-white",
+            CharacterRole.Antagonist => "bg-danger text-white",
+            CharacterRole.Mentor => "bg-warning text-dark",
             _ => "bg-light text-dark border"
         };
     }

@@ -57,7 +57,7 @@
 
         @if (canEdit)
         {
-            <button class="btn btn-warning rounded-3 px-3 py-2 fw-semibold text-dark shadow-sm" @onclick="() => OpenCreatePage()">
+            <button class="btn btn-warning rounded-3 px-3 py-2 fw-semibold text-dark" @onclick="() => OpenCreatePage()">
                 <i class="bi bi-plus-lg me-1"></i> Добавить сцену
             </button>
         }
@@ -82,7 +82,7 @@ else if (!scenes.Any())
         <p class="text-muted small mb-3">Начните создавать поэпизодный план: распределяйте сцены по актам, задавайте локации и поворотные точки.</p>
         @if (canEdit)
         {
-            <button class="btn btn-warning rounded-3 px-4 py-2 fw-semibold text-dark shadow-sm" @onclick="() => OpenCreatePage()">
+            <button class="btn btn-warning rounded-3 px-4 py-2 fw-semibold text-dark" @onclick="() => OpenCreatePage()">
                 <i class="bi bi-plus-lg me-1"></i> Добавить первую сцену
             </button>
         }
@@ -149,7 +149,7 @@ else
                 int actShare = scenes.Any() ? (int)Math.Round((double)totalInAct / scenes.Count * 100) : 0;
                 bool isCollapsed = collapsedActs.Contains(act);
 
-                <div class="act-card rounded-4 border-0 shadow-sm bg-white overflow-hidden @(draggedScene != null && draggedScene.Act != act ? "act-drop-target-active" : "")"
+                <div class="act-card rounded-4 border-0 bg-white overflow-hidden @(draggedScene != null && draggedScene.Act != act ? "act-drop-target-active" : "")"
                      @ondragover="OnDragOver"
                      @ondragover:preventDefault="true"
                      @ondrop="() => OnDropOnAct(act)"
@@ -275,7 +275,7 @@ else
                     int percentLoc = locScenes.Count > 0 ? (int)Math.Round((double)readyCountLoc / locScenes.Count * 100) : 0;
                     bool isCollapsedLoc = collapsedLocations.Contains(locationKey);
 
-                    <div class="act-card rounded-4 border-0 shadow-sm bg-white overflow-hidden">
+                    <div class="act-card rounded-4 border-0 bg-white overflow-hidden">
                         <div class="act-header p-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2 cursor-pointer"
                              @onclick="() => ToggleLocation(locationKey)">
                             <div class="d-flex align-items-center gap-3">

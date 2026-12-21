@@ -11,7 +11,7 @@
 <div class="container mt-4 projects-container">
     @if (!AuthService.IsLoggedIn || AuthService.CurrentUser == null)
     {
-        <div class="alert alert-warning shadow-sm p-4 rounded-4">
+        <div class="alert alert-warning p-4 rounded-4">
             <h4>Требуется авторизация</h4>
             <p class="mb-3">Для просмотра ваших сценариев необходимо войти в систему.</p>
             <a href="/login" class="btn btn-dark">Войти в аккаунт</a>
@@ -24,19 +24,19 @@
                 <h2 class="fw-bold mb-1 text-dark">Кинопроекты</h2>
                 <p class="text-muted mb-0">Управляйте своими фильмами, сериалами и совместными сценариями</p>
             </div>
-            <a href="/projects/create" class="btn btn-warning btn-lg shadow-sm px-4 fw-semibold text-dark">
+            <a href="/projects/create" class="btn btn-warning btn-lg px-4 fw-semibold text-dark">
                 <i class="bi bi-plus-lg me-2"></i>Новый проект
             </a>
         </div>
 
         <div class="section-header">
             <div class="pill-tab-group" role="group">
-                <button type="button" class="btn rounded-3 px-4 py-2 fw-semibold @(activeTab == "my" ? "btn-dark shadow-sm" : "text-muted")"
+                <button type="button" class="btn rounded-3 px-4 py-2 fw-semibold @(activeTab == "my" ? "btn-dark" : "text-muted")"
                         @onclick='() => activeTab = "my"'>
                     <i class="bi bi-folder2-open me-2"></i>Мои проекты
                     <span class="badge rounded-3 bg-warning text-dark ms-2">@(userProjects?.Count ?? 0)</span>
                 </button>
-                <button type="button" class="btn rounded-3 px-4 py-2 fw-semibold @(activeTab == "shared" ? "btn-dark shadow-sm" : "text-muted")"
+                <button type="button" class="btn rounded-3 px-4 py-2 fw-semibold @(activeTab == "shared" ? "btn-dark" : "text-muted")"
                         @onclick='() => activeTab = "shared"'>
                     <i class="bi bi-people-fill me-2"></i>Доступные мне
                     <span class="badge rounded-3 bg-primary ms-2">@(sharedProjects?.Count ?? 0)</span>
@@ -92,7 +92,7 @@
 
             @if (userProjects == null || !userProjects.Any())
             {
-                <div class="empty-state-card bg-white shadow-sm border-0">
+                <div class="empty-state-card bg-white border-0">
                     <div class="card-body py-4">
                         <div class="mb-3">
                             <img src="/images/icons/logo.png" alt="" width="95" height="95" style="object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.1));" />
@@ -101,7 +101,7 @@
                         <p class="text-muted mb-4" style="max-width: 480px; margin: 0 auto;">
                             Создайте свой первый кинопроект, распишите логлайн и структурируйте историю по сценам.
                         </p>
-                        <a href="/projects/create" class="btn btn-warning px-4 py-2 fw-semibold text-dark shadow-sm">
+                        <a href="/projects/create" class="btn btn-warning px-4 py-2 fw-semibold text-dark">
                             <i class="bi bi-plus-lg me-1"></i> Создать первый проект
                         </a>
                     </div>
@@ -109,7 +109,7 @@
             }
             else if (!FilteredUserProjects.Any())
             {
-                <div class="empty-state-card bg-white shadow-sm border-0">
+                <div class="empty-state-card bg-white border-0">
                     <i class="bi bi-search text-warning fs-1 d-block mb-2"></i>
                     <h5 class="fw-bold text-dark mb-1">Проекты не найдены</h5>
                     <p class="text-muted small mb-3">Попробуйте изменить поисковый запрос или выбрать другой жанр.</p>
@@ -236,7 +236,7 @@
 
             @if (sharedProjects == null || !sharedProjects.Any())
             {
-                <div class="empty-state-card bg-white shadow-sm border-0">
+                <div class="empty-state-card bg-white border-0">
                     <div class="card-body py-4">
                         <div class="mb-3">
                             <i class="bi bi-people-fill text-warning" style="font-size: 4rem;"></i>
@@ -253,7 +253,7 @@
             }
             else if (!FilteredSharedProjects.Any())
             {
-                <div class="empty-state-card bg-white shadow-sm border-0">
+                <div class="empty-state-card bg-white border-0">
                     <i class="bi bi-search text-warning fs-1 d-block mb-2"></i>
                     <h5 class="fw-bold text-dark mb-1">Совместные проекты не найдены</h5>
                     <p class="text-muted small mb-3">Попробуйте изменить поисковый запрос или выбрать другой жанр.</p>
@@ -271,7 +271,7 @@
                         string accessLevel = myShare?.AccessLevel ?? ProjectAccessLevel.Viewer;
 
                         <div class="col-md-4 mb-4">
-                            <div class="card project-card p-4 h-100 d-flex flex-column border-0 shadow-sm rounded-4 position-relative overflow-hidden shared-project-card">
+                            <div class="card project-card p-4 h-100 d-flex flex-column border-0 rounded-4 position-relative overflow-hidden shared-project-card">
                                 <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
                                     <span class="badge px-3 py-2 rounded-3 small fw-semibold genre-badge">
                                         <i class="bi bi-tag-fill me-1"></i> @project.Genre.ToDisplayName()
