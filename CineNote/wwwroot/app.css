@@ -53,8 +53,6 @@ button {
     background-color: var(--primary-amber-hover) !important;
     border-color: var(--primary-amber-hover) !important;
     color: #FFFFFF !important;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
 }
 
 .btn-dark {
@@ -69,8 +67,6 @@ button {
 .btn-dark:hover {
     background-color: var(--dark-graphite-hover) !important;
     border-color: var(--dark-graphite-hover) !important;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(31, 41, 55, 0.25);
 }
 
 .card {
@@ -121,11 +117,7 @@ button {
 }
 
 .synopsis-editor .btn {
-    transition: all 0.2s ease;
-}
-
-.synopsis-editor .btn:hover {
-    transform: translateY(-1px);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 @media (max-width: 768px) {
@@ -338,8 +330,6 @@ button {
 .btn-cine-submit:hover {
     background-color: var(--primary-amber-hover) !important;
     color: #ffffff !important;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
 }
 
 /* Панель быстрого поиска и фильтрации */
@@ -838,13 +828,12 @@ html[data-theme="dark"] .ql-snow .ql-picker-options {
     height: 38px;
     min-width: 38px;
     font-size: 0.95rem;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 2px solid transparent;
+    transition: border-color 0.2s ease;
 }
 
 .profile-avatar-link:hover .profile-avatar-sm {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    border-color: rgba(26, 26, 26, 0.35);
 }
 
 .invitation-card {

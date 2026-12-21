@@ -50,7 +50,7 @@
 
 .scene-card {
     background: #ffffff;
-    transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
     border: 1px solid rgba(0, 0, 0, 0.06) !important;
     user-select: none;
     position: relative;
@@ -70,14 +70,12 @@
     opacity: 0.35;
     border: 2px dashed #9CA3AF !important;
     box-shadow: none !important;
-    transform: scale(0.98);
 }
 
 .scene-card.drop-target {
     border: 2px dashed #F59E0B !important;
     background-color: #FFFDF5 !important;
-    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.25) !important;
-    transform: translateY(-4px) scale(1.02);
+    box-shadow: none !important;
 }
 
 .scene-card.drop-target * {
@@ -102,12 +100,10 @@
 
 .act-empty-dropzone:hover {
     background-color: #FFFBEB !important;
-    transform: scale(1.01);
 }
 
 .scene-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08) !important;
+    border-color: rgba(245, 158, 11, 0.45) !important;
 }
 
 .drag-handle {
@@ -196,7 +192,6 @@
 .badge-status-draft:hover {
     background-color: #E2E8F0 !important;
     color: #0F172A !important;
-    transform: scale(1.02);
 }
 
 .badge-status-inprogress {
@@ -212,7 +207,6 @@
 .badge-status-inprogress:hover {
     background-color: #DBEAFE !important;
     color: #1E40AF !important;
-    transform: scale(1.02);
 }
 
 .badge-status-ready {
@@ -228,7 +222,6 @@
 .badge-status-ready:hover {
     background-color: #D1FAE5 !important;
     color: #065F46 !important;
-    transform: scale(1.02);
 }
 
 .badge-dramatic-exposition {
@@ -322,8 +315,6 @@
     background-color: #FFFBEB;
     border-color: #FDE68A;
     color: #92400E;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.15);
 }
 
 .btn-action-delete {
@@ -341,8 +332,6 @@
     background-color: #FEE2E2;
     border-color: #FCA5A5;
     color: #991B1B;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.2);
 }
 
 .open-scene-btn {
@@ -353,8 +342,6 @@
     background-color: #D97706 !important;
     border-color: #D97706 !important;
     color: #ffffff !important;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3) !important;
 }
 
 .edit-title-btn {
@@ -478,7 +465,4 @@
         justify-content: center;
     }
 
-    .scene-card:hover {
-        transform: none;
-    }
 }

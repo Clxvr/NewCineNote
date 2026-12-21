@@ -4,7 +4,7 @@
 
 .project-card {
     background: #ffffff;
-    transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
     border: 1px solid rgba(0, 0, 0, 0.04) !important;
     user-select: none;
 }
@@ -24,8 +24,7 @@
     }
 
     .project-card:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08) !important;
+        border-color: rgba(245, 158, 11, 0.45) !important;
     }
 
 .drag-handle {

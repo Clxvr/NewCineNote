@@ -33,7 +33,6 @@
 .navbar-nav .nav-link:hover {
     background-color: rgba(255, 255, 255, 0.45) !important;
     color: #000000 !important;
-    transform: translateY(-1px);
 }
 
 ::deep .navbar-nav .nav-link.active,

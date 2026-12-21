@@ -1,11 +1,11 @@
 ﻿.character-card {
     background-color: #F9FAFB;
-    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    border: 1px solid transparent;
+    transition: border-color 0.2s ease-in-out, background-color 0.2s ease-in-out;
 }
 
     .character-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+        border-color: rgba(245, 158, 11, 0.45) !important;
     }
 
 .accent-bar {
@@ -52,7 +52,6 @@
 }
 
 .presence-pip:hover {
-    transform: scale(1.25);
     opacity: 1;
 }
 
