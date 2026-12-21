@@ -1,4 +1,4 @@
-﻿@page "/projects/{ProjectId:int}/scenes"
+@page "/projects/{ProjectId:int}/scenes"
 @layout ProjectLayout
 @using CineNote.Models
 @using CineNote.Services
@@ -27,7 +27,7 @@
                 <h3 class="fw-bold text-dark mb-0">Сцены проекта</h3>
                 @if (!isLoading && scenes.Any())
                 {
-                    <span class="badge bg-light text-dark border rounded-pill px-2 py-1 small fw-semibold" title="@ReadyCount из @scenes.Count сцен завершено">
+                    <span class="badge bg-light text-dark border rounded-3 px-2 py-1 small fw-semibold" title="@ReadyCount из @scenes.Count сцен завершено">
                         Готовность: @ReadinessPercent%
                     </span>
                 }
@@ -38,17 +38,17 @@
 
     <div class="d-flex align-items-center gap-2 flex-wrap">
         <div class="pill-tab-group btn-group-sm" role="group">
-            <button type="button" class="btn rounded-pill px-3 py-1 fw-semibold view-switch-btn @(viewMode == "act" ? "active-view" : "text-muted")"
+            <button type="button" class="btn rounded-3 px-3 py-1 fw-semibold view-switch-btn @(viewMode == "act" ? "active-view" : "text-muted")"
                     @onclick='() => viewMode = "act"'
                     title="Сгруппировать сцены по актам с возможностью сворачивания">
                 <i class="bi bi-folder2-open me-1"></i>По актам
             </button>
-            <button type="button" class="btn rounded-pill px-3 py-1 fw-semibold view-switch-btn @(viewMode == "location" ? "active-view" : "text-muted")"
+            <button type="button" class="btn rounded-3 px-3 py-1 fw-semibold view-switch-btn @(viewMode == "location" ? "active-view" : "text-muted")"
                     @onclick='() => viewMode = "location"'
                     title="Сгруппировать сцены по объектам и съемочным локациям">
                 <i class="bi bi-geo-alt-fill me-1"></i>По локациям
             </button>
-            <button type="button" class="btn rounded-pill px-3 py-1 fw-semibold view-switch-btn @(viewMode == "flat" ? "active-view" : "text-muted")"
+            <button type="button" class="btn rounded-3 px-3 py-1 fw-semibold view-switch-btn @(viewMode == "flat" ? "active-view" : "text-muted")"
                     @onclick='() => viewMode = "flat"'
                     title="Отобразить все сцены сплошным сквозным списком">
                 <i class="bi bi-list-ol me-1"></i>Сплошной список
@@ -164,7 +164,7 @@ else
                             <div>
                                 <div class="d-flex align-items-center gap-2">
                                     <h5 class="fw-bold text-dark mb-0 fs-6">@act.ToDisplayName()</h5>
-                                    <span class="badge rounded-pill bg-light text-muted border small">
+                                    <span class="badge rounded-3 bg-light text-muted border small">
                                         @totalInAct @GetScenesWord(totalInAct) (@actShare% фильма)
                                     </span>
                                 </div>
@@ -176,21 +176,21 @@ else
                             <div class="d-none d-md-flex align-items-center gap-1">
                                 @foreach (var m in GetActMarkers(act))
                                 {
-                                    <span class="badge @m.ToBadgeClass() rounded-pill px-2 py-1 extra-small">
+                                    <span class="badge @m.ToBadgeClass() rounded-3 px-2 py-1 extra-small">
                                         <i class="bi @m.ToIconClass() me-1"></i>@m.ToDisplayName()
                                     </span>
                                 }
                             </div>
 
                             <div class="d-flex align-items-center gap-2">
-                                <span class="badge @(percentInAct == 100 ? "bg-success" : (percentInAct > 0 ? "bg-primary" : "bg-secondary")) rounded-pill px-2 py-1 extra-small">
+                                <span class="badge @(percentInAct == 100 ? "bg-success" : (percentInAct > 0 ? "bg-primary" : "bg-secondary")) rounded-3 px-2 py-1 extra-small">
                                     @percentInAct% готово
                                 </span>
                             </div>
 
                             @if (canEdit)
                             {
-                                <button class="btn btn-sm btn-outline-warning text-dark rounded-pill px-3 py-1 shadow-none"
+                                <button class="btn btn-sm btn-outline-warning text-dark rounded-3 px-3 py-1 shadow-none"
                                         title="Добавить новую сцену в этот акт"
                                         @onclick="() => OpenCreatePage(act)">
                                     <i class="bi bi-plus-lg me-1"></i>Сцена
@@ -286,7 +286,7 @@ else
                                 <div>
                                     <div class="d-flex align-items-center gap-2 flex-wrap">
                                         <h5 class="fw-bold text-dark mb-0 fs-6">@locationKey</h5>
-                                        <span class="badge rounded-pill bg-light text-muted border small">
+                                        <span class="badge rounded-3 bg-light text-muted border small">
                                             @locScenes.Count @GetScenesWord(locScenes.Count)
                                         </span>
                                     </div>
@@ -297,7 +297,7 @@ else
                             </div>
 
                             <div class="d-flex align-items-center gap-3" @onclick:stopPropagation="true">
-                                <span class="badge @(percentLoc == 100 ? "bg-success" : (percentLoc > 0 ? "bg-primary" : "bg-secondary")) rounded-pill px-2 py-1 extra-small">
+                                <span class="badge @(percentLoc == 100 ? "bg-success" : (percentLoc > 0 ? "bg-primary" : "bg-secondary")) rounded-3 px-2 py-1 extra-small">
                                     @percentLoc% готово
                                 </span>
 
@@ -475,13 +475,13 @@ else
                                 <i class="bi bi-grip-vertical fs-5"></i>
                             </span>
                         }
-                        <span class="badge scene-num-badge rounded-pill px-3 py-1 fw-bold">
+                        <span class="badge scene-num-badge rounded-3 px-3 py-1 fw-bold">
                             СЦЕНА @scene.SceneNumber
                         </span>
 
                         @if (canEdit)
                         {
-                            <button type="button" class="btn badge @scene.Status.ToBadgeClass() rounded-pill px-2 py-1 shadow-none"
+                            <button type="button" class="btn badge @scene.Status.ToBadgeClass() rounded-3 px-2 py-1 shadow-none"
                                     title="Нажмите для смены статуса (Черновик → В работе → Готова)"
                                     @onclick="() => CycleSceneStatus(scene)"
                                     @onclick:stopPropagation="true"
@@ -491,7 +491,7 @@ else
                         }
                         else
                         {
-                            <span class="badge @scene.Status.ToBadgeClass() rounded-pill px-2 py-1">
+                            <span class="badge @scene.Status.ToBadgeClass() rounded-3 px-2 py-1">
                                 <i class="bi @scene.Status.ToIconClass() me-1"></i>@scene.Status.ToDisplayName()
                             </span>
                         }
@@ -501,7 +501,7 @@ else
                 @if (scene.DramaticStructure != DramaticStructure.None)
                 {
                     <div class="mb-2">
-                        <span class="badge @scene.DramaticStructure.ToBadgeClass() rounded-pill px-2 py-1 small fw-semibold">
+                        <span class="badge @scene.DramaticStructure.ToBadgeClass() rounded-3 px-2 py-1 small fw-semibold">
                             <i class="bi @scene.DramaticStructure.ToIconClass() me-1"></i>@scene.DramaticStructure.ToDisplayName()
                         </span>
                     </div>
@@ -549,11 +549,11 @@ else
                     <div class="mt-2 pt-2 border-top d-flex flex-wrap gap-1 align-items-center">
                         @foreach (var sc in visibleChars)
                         {
-                            <span class="badge bg-light text-dark border small rounded-pill px-2 py-1">@sc.Character?.Name</span>
+                            <span class="badge bg-light text-dark border small rounded-3 px-2 py-1">@sc.Character?.Name</span>
                         }
                         @if (extraChars > 0)
                         {
-                            <span class="badge bg-light text-muted border small rounded-pill px-2 py-1" title="@allCharNames">+@extraChars</span>
+                            <span class="badge bg-light text-muted border small rounded-3 px-2 py-1" title="@allCharNames">+@extraChars</span>
                         }
                     </div>
                 }
@@ -563,7 +563,7 @@ else
             {
                 <div class="card-footer-actions d-flex justify-content-between align-items-center mt-3 pt-2 border-top flex-wrap gap-2">
                     <div class="d-flex align-items-center gap-2">
-                        <button class="btn btn-action-subtle btn-sm rounded-pill px-3 py-1 d-inline-flex align-items-center"
+                        <button class="btn btn-action-subtle btn-sm rounded-3 px-3 py-1 d-inline-flex align-items-center"
                                 title="Вставить новую сцену сразу после этой"
                                 @onclick="() => InsertSceneAfter(scene.SceneNumber)"
                                 @onclick:stopPropagation="true"
@@ -571,7 +571,7 @@ else
                             <i class="bi bi-plus-circle me-1 text-warning"></i>
                             <span>Следующая</span>
                         </button>
-                        <button class="btn btn-action-subtle btn-sm rounded-pill px-3 py-1 d-inline-flex align-items-center"
+                        <button class="btn btn-action-subtle btn-sm rounded-3 px-3 py-1 d-inline-flex align-items-center"
                                 title="Клонировать сцену (создать дубликат)"
                                 @onclick="() => DuplicateScene(scene.Id)"
                                 @onclick:stopPropagation="true"
@@ -581,7 +581,7 @@ else
                         </button>
                     </div>
 
-                    <button class="btn btn-action-delete btn-sm rounded-pill px-3 py-1 d-inline-flex align-items-center shadow-none"
+                    <button class="btn btn-action-delete btn-sm rounded-3 px-3 py-1 d-inline-flex align-items-center shadow-none"
                             @onclick="async () => await DeleteScene(scene.Id)"
                             @onclick:stopPropagation="true"
                             draggable="false"

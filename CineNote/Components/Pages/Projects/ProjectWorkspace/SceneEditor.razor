@@ -1,4 +1,4 @@
-﻿@page "/projects/{ProjectId:int}/scenes/new"
+@page "/projects/{ProjectId:int}/scenes/new"
 @page "/projects/{ProjectId:int}/scenes/{SceneId:int}/edit"
 @layout ProjectLayout
 @using CineNote.Models
@@ -45,7 +45,7 @@
             }
             else
             {
-                <span class="badge bg-secondary p-2 px-3 rounded-pill fs-6 fw-normal">
+                <span class="badge bg-secondary p-2 px-3 rounded-3 fs-6 fw-normal">
                     <i class="bi bi-eye me-1"></i>Только чтение
                 </span>
             }
@@ -243,7 +243,7 @@
                         <div class="d-flex flex-wrap gap-2">
                             @foreach (var prop in sceneProps)
                             {
-                                <span class="badge @prop.Category.ToBadgeClass() rounded-pill px-3 py-2 d-inline-flex align-items-center gap-2 fw-medium">
+                                <span class="badge @prop.Category.ToBadgeClass() rounded-3 px-3 py-2 d-inline-flex align-items-center gap-2 fw-medium">
                                     <i class="bi @prop.Category.ToIconClass()"></i>
                                     <span>@prop.Name@(prop.Quantity > 1 ? $" ×{prop.Quantity}" : "")</span>
                                     @if (canEdit)

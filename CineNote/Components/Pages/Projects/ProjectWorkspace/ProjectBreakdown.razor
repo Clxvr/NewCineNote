@@ -67,15 +67,15 @@ else
 
     <div class="search-filter-bar d-print-none">
         <div class="pill-tab-group btn-group-sm" role="group">
-            <button type="button" class="btn rounded-pill px-3 py-1 fw-semibold @(activeTab == "scenes" ? "btn-dark text-white" : "text-muted")"
+            <button type="button" class="btn rounded-3 px-3 py-1 fw-semibold @(activeTab == "scenes" ? "btn-dark text-white" : "text-muted")"
                     @onclick='() => activeTab = "scenes"'>
                 <i class="bi bi-table me-1"></i>По сценам
             </button>
-            <button type="button" class="btn rounded-pill px-3 py-1 fw-semibold @(activeTab == "locations" ? "btn-dark text-white" : "text-muted")"
+            <button type="button" class="btn rounded-3 px-3 py-1 fw-semibold @(activeTab == "locations" ? "btn-dark text-white" : "text-muted")"
                     @onclick='() => activeTab = "locations"'>
                 <i class="bi bi-geo-alt me-1"></i>Ведомость локаций
             </button>
-            <button type="button" class="btn rounded-pill px-3 py-1 fw-semibold @(activeTab == "props" ? "btn-dark text-white" : "text-muted")"
+            <button type="button" class="btn rounded-3 px-3 py-1 fw-semibold @(activeTab == "props" ? "btn-dark text-white" : "text-muted")"
                     @onclick='() => activeTab = "props"'>
                 <i class="bi bi-box-seam me-1"></i>Реквизит и транспорт
             </button>
@@ -163,7 +163,7 @@ else
                                         <div class="d-flex flex-wrap gap-1">
                                             @foreach (var sc in scene.SceneCharacters)
                                             {
-                                                <span class="badge bg-light text-dark border rounded-pill px-2 py-1">@sc.Character?.Name</span>
+                                                <span class="badge bg-light text-dark border rounded-3 px-2 py-1">@sc.Character?.Name</span>
                                             }
                                         </div>
                                     }
@@ -178,7 +178,7 @@ else
                                         <div class="d-flex flex-wrap gap-1">
                                             @foreach (var sp in scene.SceneProps)
                                             {
-                                                <span class="badge @sp.Category.ToBadgeClass() rounded-pill px-2 py-1">
+                                                <span class="badge @sp.Category.ToBadgeClass() rounded-3 px-2 py-1">
                                                     <i class="bi @sp.Category.ToIconClass() me-1"></i>@sp.Name@(sp.Quantity > 1 ? $" ×{sp.Quantity}" : "")
                                                 </span>
                                             }
@@ -190,7 +190,7 @@ else
                                     }
                                 </td>
                                 <td class="pe-4 text-nowrap">
-                                    <span class="badge @scene.Status.ToBadgeClass() rounded-pill px-2 py-1">
+                                    <span class="badge @scene.Status.ToBadgeClass() rounded-3 px-2 py-1">
                                         @scene.Status.ToDisplayName()
                                     </span>
                                 </td>
@@ -209,7 +209,7 @@ else
                 <div class="cine-card">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
                         <div class="d-flex align-items-center gap-2">
-                            <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+                            <span class="badge bg-warning text-dark rounded-3 px-3 py-2">
                                 <i class="bi bi-geo-alt-fill me-1"></i>@loc.LocationName
                             </span>
                             <span class="text-muted small">@loc.Scenes.Count сц.</span>
@@ -217,7 +217,7 @@ else
                         <div class="d-flex flex-wrap gap-1">
                             @foreach (var sc in loc.Scenes)
                             {
-                                <a href="/projects/@ProjectId/scenes/@sc.Id/edit" class="badge bg-dark text-white rounded-pill px-2 py-1 text-decoration-none">
+                                <a href="/projects/@ProjectId/scenes/@sc.Id/edit" class="badge bg-dark text-white rounded-3 px-2 py-1 text-decoration-none">
                                     Сцена @sc.SceneNumber
                                 </a>
                             }
@@ -234,7 +234,7 @@ else
                                 <div class="d-flex flex-wrap gap-1">
                                     @foreach (var name in loc.Characters)
                                     {
-                                        <span class="badge bg-light text-dark border rounded-pill px-2 py-1">@name</span>
+                                        <span class="badge bg-light text-dark border rounded-3 px-2 py-1">@name</span>
                                     }
                                 </div>
                             }
@@ -252,7 +252,7 @@ else
                                 <div class="d-flex flex-wrap gap-1">
                                     @foreach (var prop in loc.Props)
                                     {
-                                        <span class="badge @prop.Category.ToBadgeClass() rounded-pill px-2 py-1">
+                                        <span class="badge @prop.Category.ToBadgeClass() rounded-3 px-2 py-1">
                                             <i class="bi @prop.Category.ToIconClass() me-1"></i>@prop.Name@(prop.MaxQuantity > 1 ? $" (макс. ×{prop.MaxQuantity})" : "")
                                         </span>
                                     }
@@ -288,7 +288,7 @@ else
                             <h5 class="fw-bold text-dark m-0 fs-6">
                                 <i class="bi @catGroup.Key.ToIconClass() text-warning me-2"></i>@catGroup.Key.ToDisplayName()
                             </h5>
-                            <span class="badge bg-dark rounded-pill">@catGroup.Count() поз.</span>
+                            <span class="badge bg-dark rounded-3">@catGroup.Count() поз.</span>
                         </div>
                         <div class="table-responsive">
                             <table class="table align-middle mb-0">

@@ -81,8 +81,8 @@ else
             <div class="cine-card p-3 h-100">
                 <div class="text-muted small mb-1"><i class="bi bi-check2-circle text-success me-1"></i>Готовность проекта</div>
                 <div class="fw-bold text-dark mb-1">@summary.ReadinessPercent% (@summary.ReadyScenes из @summary.TotalScenes)</div>
-                <div class="progress rounded-pill runtime-progress">
-                    <div class="progress-bar bg-success rounded-pill"
+                <div class="progress rounded-3 runtime-progress">
+                    <div class="progress-bar bg-success rounded-3"
                          role="progressbar"
                          style="width: @summary.ReadinessPercent%;"
                          aria-valuenow="@summary.ReadinessPercent"
@@ -95,11 +95,11 @@ else
 
     <div class="search-filter-bar justify-content-between d-print-none">
         <div class="pill-tab-group btn-group-sm" role="group">
-            <button type="button" class="btn rounded-pill px-3 py-1 fw-semibold @(activeTab == "stats" ? "btn-dark text-white" : "text-muted")"
+            <button type="button" class="btn rounded-3 px-3 py-1 fw-semibold @(activeTab == "stats" ? "btn-dark text-white" : "text-muted")"
                     @onclick='() => activeTab = "stats"'>
                 <i class="bi bi-bar-chart-line me-1"></i>Статистика хронометража
             </button>
-            <button type="button" class="btn rounded-pill px-3 py-1 fw-semibold @(activeTab == "preview" ? "btn-dark text-white" : "text-muted")"
+            <button type="button" class="btn rounded-3 px-3 py-1 fw-semibold @(activeTab == "preview" ? "btn-dark text-white" : "text-muted")"
                     @onclick='() => activeTab = "preview"'>
                 <i class="bi bi-file-earmark-richtext me-1"></i>Чистовой сценарий (PDF А4)
             </button>
@@ -161,12 +161,12 @@ else
                                 <td class="small fw-semibold text-dark">@scene.Slugline</td>
                                 <td class="small text-muted">@item.WordCount</td>
                                 <td class="text-nowrap">
-                                    <span class="badge bg-light text-dark border rounded-pill px-2 py-1">
+                                    <span class="badge bg-light text-dark border rounded-3 px-2 py-1">
                                         ~@RuntimeCalculationService.FormatSceneDuration(item.EstimatedMinutes)
                                     </span>
                                 </td>
                                 <td class="pe-4 text-nowrap">
-                                    <span class="badge @scene.Status.ToBadgeClass() rounded-pill px-2 py-1">
+                                    <span class="badge @scene.Status.ToBadgeClass() rounded-3 px-2 py-1">
                                         @scene.Status.ToDisplayName()
                                     </span>
                                 </td>

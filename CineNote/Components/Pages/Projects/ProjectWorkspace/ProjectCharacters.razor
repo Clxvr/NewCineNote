@@ -33,15 +33,15 @@
         @if (characters.Any())
         {
             <div class="pill-tab-group btn-group-sm" role="group">
-                <button type="button" class="btn rounded-pill px-3 py-1 fw-semibold @(activeTab == "catalog" ? "btn-dark text-white" : "text-muted")"
+                <button type="button" class="btn rounded-3 px-3 py-1 fw-semibold @(activeTab == "catalog" ? "btn-dark text-white" : "text-muted")"
                         @onclick='() => activeTab = "catalog"'>
                     <i class="bi bi-people me-1"></i>Каталог
                 </button>
-                <button type="button" class="btn rounded-pill px-3 py-1 fw-semibold @(activeTab == "workload" ? "btn-dark text-white" : "text-muted")"
+                <button type="button" class="btn rounded-3 px-3 py-1 fw-semibold @(activeTab == "workload" ? "btn-dark text-white" : "text-muted")"
                         @onclick='() => activeTab = "workload"'>
                     <i class="bi bi-bar-chart-steps me-1"></i>Занятость
                 </button>
-                <button type="button" class="btn rounded-pill px-3 py-1 fw-semibold @(activeTab == "arcs" ? "btn-dark text-white" : "text-muted")"
+                <button type="button" class="btn rounded-3 px-3 py-1 fw-semibold @(activeTab == "arcs" ? "btn-dark text-white" : "text-muted")"
                         @onclick='() => activeTab = "arcs"'>
                     <i class="bi bi-bezier2 me-1"></i>Арки развития
                 </button>
@@ -138,7 +138,7 @@ else if (activeTab == "catalog")
                             <div class="flex-grow-1 mt-2">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <h5 class="fw-bold text-dark m-0 fs-6">@hero.Name</h5>
-                                    <span class="badge @GetRoleBadgeClass(hero.Role) px-2 py-1 small rounded-pill">@hero.Role.ToDisplayName()</span>
+                                    <span class="badge @GetRoleBadgeClass(hero.Role) px-2 py-1 small rounded-3">@hero.Role.ToDisplayName()</span>
                                 </div>
                                 <span class="fw-semibold text-dark small d-block mb-1 mt-3">Характер и роль в сюжете:</span>
                                 <p class="text-muted small lh-base mb-0" style="white-space: pre-wrap;">
@@ -210,20 +210,20 @@ else if (activeTab == "workload")
                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                             <div class="d-flex align-items-center gap-2">
                                 <span class="fw-bold text-dark">@stat.Character.Name</span>
-                                <span class="badge @GetRoleBadgeClass(stat.Character.Role) rounded-pill px-2 py-1 small">@stat.Character.Role.ToDisplayName()</span>
+                                <span class="badge @GetRoleBadgeClass(stat.Character.Role) rounded-3 px-2 py-1 small">@stat.Character.Role.ToDisplayName()</span>
                             </div>
                             <div class="d-flex align-items-center gap-2 small text-muted">
                                 <span class="d-none d-md-inline">
                                     Акт I: <strong>@stat.Act1Count</strong> · Акт II: <strong>@stat.Act2Count</strong> · Акт III: <strong>@stat.Act3Count</strong>
                                 </span>
-                                <span class="badge bg-dark text-white rounded-pill px-2 py-1">
+                                <span class="badge bg-dark text-white rounded-3 px-2 py-1">
                                     @stat.SceneCount из @workload.FilteredScenes.Count сц. (@stat.Percent%)
                                 </span>
                             </div>
                         </div>
 
-                        <div class="progress rounded-pill workload-progress mb-2">
-                            <div class="progress-bar @GetProgressBarClass(stat.Character.Role) rounded-pill"
+                        <div class="progress rounded-3 workload-progress mb-2">
+                            <div class="progress-bar @GetProgressBarClass(stat.Character.Role) rounded-3"
                                  role="progressbar"
                                  style="width: @stat.Percent%;"
                                  aria-valuenow="@stat.Percent"
@@ -267,7 +267,7 @@ else if (activeTab == "arcs")
                                 <div class="fw-bold">@ch.Name</div>
                                 <div class="small @(isSelected ? "text-warning" : "text-muted")">@ch.Role.ToDisplayName()</div>
                             </div>
-                            <span class="badge @(isSelected ? "bg-warning text-dark" : "bg-white text-dark border") rounded-pill">
+                            <span class="badge @(isSelected ? "bg-warning text-dark" : "bg-white text-dark border") rounded-3">
                                 @ch.ArcSteps.Count вех
                             </span>
                         </button>
@@ -283,7 +283,7 @@ else if (activeTab == "arcs")
                     <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
                         <div>
                             <h4 class="fw-bold text-dark mb-1">@selectedCharacter.Name</h4>
-                            <span class="badge @GetRoleBadgeClass(selectedCharacter.Role) rounded-pill px-3 py-1">@selectedCharacter.Role.ToDisplayName()</span>
+                            <span class="badge @GetRoleBadgeClass(selectedCharacter.Role) rounded-3 px-3 py-1">@selectedCharacter.Role.ToDisplayName()</span>
                         </div>
                         <div class="text-muted small">
                             Участие в <strong>@selectedCharacter.SceneCharacters.Count</strong> из <strong>@scenes.Count</strong> сцен
@@ -378,7 +378,7 @@ else if (activeTab == "arcs")
                                                 @foreach (var sc in actScenes)
                                                 {
                                                     <a href="/projects/@ProjectId/scenes/@sc.Id/edit"
-                                                       class="badge bg-light text-dark border rounded-pill px-2 py-1 text-decoration-none"
+                                                       class="badge bg-light text-dark border rounded-3 px-2 py-1 text-decoration-none"
                                                        title="@sc.Slugline">
                                                         №@sc.SceneNumber @sc.DisplayTitle
                                                     </a>

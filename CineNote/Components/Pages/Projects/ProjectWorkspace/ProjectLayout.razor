@@ -30,7 +30,7 @@
                     <h2 class="workspace-project-title fw-bold m-0">@project.Title</h2>
                     @if (!string.IsNullOrEmpty(userRole))
                     {
-                        <span class="badge @ProjectAccessLevel.ToBadgeClass(userRole) rounded-pill px-3 py-1 fw-semibold" title="@ProjectAccessLevel.ToDescription(userRole)">
+                        <span class="badge @ProjectAccessLevel.ToBadgeClass(userRole) rounded-3 px-3 py-1 fw-semibold" title="@ProjectAccessLevel.ToDescription(userRole)">
                             <i class="bi @ProjectAccessLevel.ToIconClass(userRole) me-1"></i>
                             @userRole
                         </span>
@@ -75,7 +75,7 @@
                 </div>
             </div>
 
-            <a href="/projects" class="btn btn-outline-secondary btn-sm px-3 rounded-pill d-inline-flex align-items-center gap-2">
+            <a href="/projects" class="btn btn-outline-secondary btn-sm px-3 rounded-3 d-inline-flex align-items-center gap-2">
                 <i class="bi bi-arrow-left"></i> Все проекты
             </a>
         </div>

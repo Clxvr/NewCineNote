@@ -53,7 +53,7 @@
                     <p class="text-muted mb-0">@currentUser.Email</p>
                     <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
                         <label for="avatarFile"
-                               class="btn btn-sm btn-outline-dark rounded-pill mb-0"
+                               class="btn btn-sm btn-outline-dark rounded-3 mb-0"
                                style="@(isUploadingAvatar ? "pointer-events: none; opacity: .6;" : "")">
                             <i class="bi bi-camera me-1"></i>@(isUploadingAvatar ? "Загрузка..." : "Загрузить фото")
                         </label>
@@ -61,7 +61,7 @@
                         @if (HasAvatar)
                         {
                             <button type="button"
-                                    class="btn btn-sm btn-outline-danger rounded-pill"
+                                    class="btn btn-sm btn-outline-danger rounded-3"
                                     @onclick="RemoveAvatar"
                                     disabled="@isUploadingAvatar">
                                 <i class="bi bi-trash me-1"></i>Удалить фото
@@ -76,7 +76,7 @@
                     }
                 </div>
             </div>
-            <a href="/projects" class="btn btn-outline-dark btn-sm rounded-pill px-3">
+            <a href="/projects" class="btn btn-outline-dark btn-sm rounded-3 px-3">
                 <i class="bi bi-arrow-left me-1"></i>К проектам
             </a>
         </div>
@@ -208,7 +208,7 @@
                         <p class="text-muted small mb-0">Проекты, куда вас пригласили соавтором</p>
                     </div>
                 </div>
-                <span class="badge bg-warning text-dark rounded-pill px-3 py-2">@pendingInvitations.Count</span>
+                <span class="badge bg-warning text-dark rounded-3 px-3 py-2">@pendingInvitations.Count</span>
             </div>
 
             @if (!string.IsNullOrEmpty(invitationMessage))

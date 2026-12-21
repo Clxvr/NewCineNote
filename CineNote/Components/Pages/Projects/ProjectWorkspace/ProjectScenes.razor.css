@@ -144,7 +144,7 @@
     background-color: #F8FAFC;
     color: #334155;
     border: 1px solid #CBD5E1;
-    border-radius: 9999px;
+    border-radius: 8px;
     font-size: 0.76rem;
     font-weight: 600;
     padding: 0.18rem 0.55rem;
@@ -257,7 +257,7 @@
 }
 
 .status-filter-btn {
-    border-radius: 9999px;
+    border-radius: 8px;
     padding: 0.35rem 0.85rem;
     font-size: 0.82rem;
     font-weight: 500;
