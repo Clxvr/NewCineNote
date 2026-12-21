@@ -228,7 +228,7 @@ else
     {
         if (!canEdit) return;
 
-        bool hasUnsaved = HasLoglineChanges() || hasUnsavedSynopsis;
+        bool hasUnsaved = HasLoglineChanges();
         if (!hasUnsaved && synopsisEditor != null)
         {
             hasUnsaved = await synopsisEditor.HasUnsavedChangesAsync();

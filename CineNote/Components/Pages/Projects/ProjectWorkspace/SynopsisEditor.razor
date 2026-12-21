@@ -75,6 +75,9 @@
                     editorElement,
                     InitialContent);
 
+                string loaded = await jsModule.InvokeAsync<string>("getContent", editorElement);
+                lastSavedContent = NormalizeHtml(loaded);
+
                 selfRef = DotNetObjectReference.Create(this);
                 await jsModule.InvokeVoidAsync("onContentChange", editorElement, selfRef);
 
@@ -123,7 +126,10 @@
     [JSInvokable]
     public async Task NotifyChanged()
     {
-        await OnChange.InvokeAsync();
+        if (await HasUnsavedChangesAsync())
+        {
+            await OnChange.InvokeAsync();
+        }
     }
 
     public async Task<bool> HasUnsavedChangesAsync()
