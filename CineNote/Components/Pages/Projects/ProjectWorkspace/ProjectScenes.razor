@@ -464,8 +464,6 @@ else
              @ondragover:preventDefault="true"
              @ondrop="() => OnDrop(scene)"
              @ondrop:stopPropagation="true">
-            <div class="card-accent-bar" style="@GetAccentBarStyle(scene)"></div>
-
             <div>
                 <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
                     <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -818,25 +816,6 @@ else
         scene.Status = nextStatus;
         await SceneService.UpdateSceneStatusAsync(scene.Id, nextStatus);
         StateHasChanged();
-    }
-
-    private string GetAccentBarStyle(Scene scene)
-    {
-        if (scene.DramaticStructure == DramaticStructure.Climax)
-            return "background: #DC2626; width: 5px;";
-        if (scene.DramaticStructure == DramaticStructure.Midpoint)
-            return "background: #D97706; width: 5px;";
-        if (scene.DramaticStructure == DramaticStructure.Exposition)
-            return "background: #7C3AED; width: 5px;";
-        if (scene.DramaticStructure == DramaticStructure.Resolution)
-            return "background: #0891B2; width: 5px;";
-
-        return scene.Status switch
-        {
-            SceneStatus.Ready => "background: #10B981;",
-            SceneStatus.InProgress => "background: #3B82F6;",
-            _ => "background: #94A3B8;"
-        };
     }
 
     private async Task DuplicateScene(int sceneId)

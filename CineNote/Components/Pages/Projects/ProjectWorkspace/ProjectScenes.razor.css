@@ -122,17 +122,6 @@
     color: #1F2937;
 }
 
-.card-accent-bar {
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 4px;
-    border-top-left-radius: 1rem;
-    border-bottom-left-radius: 1rem;
-    transition: background 0.3s ease;
-}
-
 .scene-num-badge {
     background-color: #1F2937;
     color: #FFFFFF;

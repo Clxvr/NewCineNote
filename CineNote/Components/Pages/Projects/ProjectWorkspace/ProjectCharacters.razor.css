@@ -8,11 +8,6 @@
         border-color: rgba(245, 158, 11, 0.45) !important;
     }
 
-.accent-bar {
-    height: 4px;
-    background-color: #1F2937;
-}
-
 .modal-backdrop-custom {
     background: rgba(0, 0, 0, 0.5);
     z-index: 1050;
