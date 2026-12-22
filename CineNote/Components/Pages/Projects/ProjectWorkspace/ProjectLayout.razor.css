@@ -25,13 +25,25 @@
     font-weight: 600;
 }
 
+.workspace-genre-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
 .workspace-edit-genre {
     border: none;
     background: transparent;
     color: #6B7280;
     font-size: 13px;
     cursor: pointer;
-    transition: color 0.2s ease;
+    opacity: 0;
+    transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.workspace-genre-wrap:hover .workspace-edit-genre,
+.workspace-genre-wrap:focus-within .workspace-edit-genre {
+    opacity: 1;
 }
 
 .workspace-edit-genre:hover {
