@@ -174,3 +174,70 @@ a {
     background-color: #f0fff4;
     color: #38a169;
 }
+
+
+html[data-theme="dark"] .password-group {
+    background-color: var(--cn-surface-2);
+    border-color: var(--cn-border);
+}
+
+html[data-theme="dark"] .password-group:focus-within {
+    border-color: var(--primary-amber);
+}
+
+html[data-theme="dark"] .password-toggle-btn {
+    color: var(--cn-text-muted);
+}
+
+html[data-theme="dark"] .password-toggle-btn:hover {
+    color: var(--cn-text);
+}
+
+html[data-theme="dark"] .password-rules-card {
+    background-color: var(--cn-surface-2);
+    border-color: var(--cn-border);
+}
+
+html[data-theme="dark"] .password-rules-title {
+    color: var(--cn-text);
+}
+
+html[data-theme="dark"] .password-rule-dot {
+    background-color: #4B5563;
+}
+
+html[data-theme="dark"] .password-rule-item.met {
+    color: #86EFAC;
+}
+
+html[data-theme="dark"] .password-rule-item.met .password-rule-dot {
+    background-color: #10b981;
+}
+
+html[data-theme="dark"] .password-rule-item.unmet {
+    color: #FCA5A5;
+}
+
+html[data-theme="dark"] .password-rule-item.unmet .password-rule-dot {
+    background-color: #dc2626;
+}
+
+html[data-theme="dark"] .password-rule-item.idle {
+    color: var(--cn-text-muted);
+}
+
+html[data-theme="dark"] .field-error-box {
+    background-color: #3A1D1D;
+    border-color: #7F1D1D;
+    color: #FCA5A5;
+}
+
+html[data-theme="dark"] .alert-danger {
+    background-color: #3A1D1D;
+    color: #FCA5A5;
+}
+
+html[data-theme="dark"] .alert-success {
+    background-color: #14301F;
+    color: #86EFAC;
+}

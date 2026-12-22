@@ -63,3 +63,22 @@
 .btn-submit {
     width: 100%;
 }
+
+
+html[data-theme="dark"] .verify-container {
+    background-color: var(--cn-surface-2);
+    border-color: var(--cn-border);
+}
+
+html[data-theme="dark"] .verify-title {
+    color: var(--cn-text);
+}
+
+html[data-theme="dark"] .verify-subtitle,
+html[data-theme="dark"] .form-label {
+    color: var(--cn-text-muted);
+}
+
+html[data-theme="dark"] .form-control:focus {
+    border-color: var(--primary-amber);
+}
